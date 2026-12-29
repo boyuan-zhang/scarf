@@ -4,8 +4,9 @@ import numpy as np, bpy
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import lib as L, yarn as Y
 from lib import *
 WHICH, PAT, MODE = sys.argv[1:4]; ROOM = 'room' in sys.argv[4:]; t0 = time.time(); W = .195
-RX, RY, SPP = dict(draft=(432, 540, 40), mid=(864, 1080, 96), final=(1080, 1350, 128))[MODE]; sc = L.start(RX, RY, SPP); PER = dict(draft=30, mid=90, final=130)[MODE]
+RX, RY, SPP = dict(draft=(432, 540, 40), mid=(864, 1080, 96), final=(1440, 1800, 128))[MODE]; sc = L.start(RX, RY, SPP); PER = dict(draft=.35, mid=1., final=1.)[MODE]
 OUT = f'{OUTDIR}/{WHICH}-{PAT}' + ('' if MODE == 'final' else '_' + MODE); wool = Wool(); FIRST, BALL = 0, 1000
+if os.environ.get('BORDER'): b_ = [float(v) for v in os.environ['BORDER'].split(',')]; sc.render.use_border = True; sc.render.use_crop_to_border = True; sc.render.border_min_x, sc.render.border_max_x, sc.render.border_min_y, sc.render.border_max_y = b_; OUT += '_crop'
 
 def fold_spine(F, layers, h, z0, seed=2, swell=.0026):
     """back and forth in layers; soft fold ends that bulge. Returns points (x, z), layer number"""
@@ -38,17 +39,17 @@ def needle(a, b, r, m, cap):
     a, b = np.array(a, float), np.array(b, float); q = np.linspace(0, 1, 60); Ln = np.linalg.norm(b - a); d = (b - a) / Ln; tip = .022 / Ln; rad = np.where(q > 1 - tip, r * np.clip((1 - q) / tip, .05, 1) ** .7, r); tube(a + (b - a) * q[:, None], rad, m, 24); prof = np.linspace(0, 1, 16); tube([a - d * (.0055 - .011 * p) for p in prof], [r * 2.15 * max(.12, math.sqrt(max(0, 1 - (2 * p - 1) ** 2))) for p in prof], cap, 24)
 
 if WHICH == 'fold':
-    stone = plaster('stone', (.83, .805, .765), (.745, .72, .675), .82, 2.2, .0009, .00025); g0 = mesh('table', [(-3, -3, 0), (3, -3, 0), (3, 3, 0), (-3, 3, 0)], [(0, 1, 2, 3)]); g0.data.materials.append(stone)
-    cam = camera((.27, -.86, .74), (-.004, .034, .010), 67, 9, (0, -.02, .04)); rot = math.radians(-24); P = stack(.265, 5, .0094, .0052, rot, (-.012, -.018)); S = Surf(P); fab, R = knit(wool, PAT, S, W, cam, per=PER)
+    g0 = mesh('table', [(-3, -3, 0), (3, -3, 0), (3, 3, 0), (-3, 3, 0)], [(0, 1, 2, 3)]); g0.data.materials.append(scan('white_oak_veneer', .74, 1.95, (1., 1., .965), .34, rot=math.radians(82), bump_=.9, shift=(.13, .31)))
+    cam = camera((.27, -.86, .74), (-.004, .034, .010), 67, 8, (.0, -.03, .045)); rot = math.radians(-24); P = stack(.265, 5, .0094, .0052, rot, (-.012, -.018)); S = Surf(P); fab, R = knit(wool, PAT, S, W, cam, per=PER)
     pe, ne = S.at(np.full(60, S.L + .001), np.linspace(.0, 1, 60)); out = np.tile(P[-1].mean(0) - P[-3].mean(0), (60, 1)); out[:, 2] = 0; out /= np.linalg.norm(out, axis=1)[:, None]; tassels(wool, pe, out, ne, R, fab['rho'], .062, floor=lambda p: 0., gravity=(0, 0, -1), stiff=.62, per=PER)
     pe, ne = S.at(np.full(60, -.001), np.linspace(0, 1, 60)); o2 = np.tile(P[0].mean(0) - P[2].mean(0), (60, 1)); o2[:, 2] = 0; o2 /= np.linalg.norm(o2, axis=1)[:, None]; tassels(wool, pe, o2, ne, 1, fab['rho'], .045, floor=lambda p: 0., gravity=(0, 0, -.2), seed=8, per=PER)
-    ball(wool, (-.052, .190, .044), .044, BALL, seed=3, spin=.4, per=PER // 2, cam=cam); ball(wool, (.044, .214, .037), .037, BALL + 1, seed=4, spin=1.9, per=PER // 2, cam=cam); ball(wool, (-.138, .168, .032), .032, BALL + 2, seed=5, spin=3.1, per=PER // 2, cam=cam)
-    bam = wood('bamboo', (.74, .55, .33), (.62, .43, .23), (16, 16, 1), 8, .36); needle((.196, .066, .0036), (.092, .286, .0036), .0026, bam, bam); needle((.214, .100, .0036), (.078, .246, .0080), .0026, bam, bam)
-    label(S, S.L - .026, .17, turn=math.pi); d = Vector((.86, -.32, -.62)); sun(d, 3.3, 1.5, (1, .925, .82)); window(d, (.0, .04, 0), 1.5, (.23, .34), (2, 2), .028, spin=.10); world((.86, .92, 1), .60); area((-.9, -1.1, 1.3), (0, 0, 0), 1.4, 4, (.93, .96, 1))
+    ball(wool, (-.052, .190, .044), .044, BALL, seed=3, per=PER, cam=cam, tail=[(-.030, .150, .012), (-.012, .128, .0016), (.030, .118, .0014), (.082, .134, .0013), (.112, .170, .0013), (.150, .178, .0013), (.205, .150, .0013)]); ball(wool, (.044, .214, .037), .037, BALL + 1, seed=4, per=PER, cam=cam); ball(wool, (-.138, .168, .032), .032, BALL + 2, seed=5, per=PER, cam=cam)
+    bam = scan('oak_veneer_01', .5, 1.5, (1., .93, .80), .1, rot=(0, math.radians(90), 0), bump_=.3, rough=.38); needle((.196, .066, .0036), (.092, .286, .0036), .0026, bam, bam); needle((.214, .100, .0036), (.078, .246, .0080), .0026, bam, bam)
+    label(S, S.L - .026, .17, turn=math.pi); d = Vector((.86, -.32, -.62)); sun(d, 3.3, 2.4, (1, .945, .865)); window(d, (.0, .04, 0), 1.5, (.23, .34), (2, 2), .028, spin=.10); room('lythwood_room', .80, math.radians(150), .22, (.95, .98, 1.04))
 
 if WHICH == 'rail':
-    wall = grid('wall', np.stack(np.meshgrid([-3., 3.], [.092], [-3., 3.], indexing='ij'), -1).reshape(2, 2, 3), plaster('lime', (.85, .825, .785), (.77, .745, .70), .93, 1.7, .0022, .0004))
-    oak = wood('oak', (.62, .45, .28), (.47, .32, .19), (1, 12, 12), 7, .42); rr = .0155; tube([(-1.3, 0, 0), (1.3, 0, 0)], [rr, rr], oak, 48); br = mat('brass', (.66, .47, .23), .30, metal=1)
+    wall = grid('wall', np.stack(np.meshgrid([-3., 3.], [.092], [-3., 3.], indexing='ij'), -1).reshape(2, 2, 3), scan('painted_plaster_wall', 1.35, 1.38, (1.03, 1.0, .955), .75, rot=(math.radians(90), 0, 0), bump_=.9))
+    oak = scan('oak_veneer_01', .6, 1.55, (1., .94, .82), .12, rot=(0, 0, math.radians(90)), bump_=.4, rough=.42); rr = .0155; tube([(-1.3, 0, 0), (1.3, 0, 0)], [rr, rr], oak, 48); br = mat('brass', (.66, .47, .23), .30, metal=1)
     for x in (-.236, .236): tube([(x, .092, 0), (x, .012, 0)], [.0048] * 2, br, 24); tube([(x, .092, 0), (x, .0865, 0)], [.0175, .0165], br, 48); tube([(x - .0055, 0, 0), (x + .0055, 0, 0)], [rr + .0022] * 2, br, 48)
     r0 = rr + .0030; Lb, Lf = .455, .535; pts = [(r0, z, z + Lb, -1.) for z in np.linspace(-Lb, 0, 110)] + [(r0 * math.cos(a), r0 * math.sin(a), Lb + r0 * a, 0.) for a in np.linspace(0, math.pi, 26)[1:]] + [(-r0, z, 0, 1.) for z in np.linspace(0, -Lf, 130)[1:]]; pts = np.array(pts); NU = 60; u = np.linspace(-1, 1, NU); P = np.zeros((len(pts), NU, 3)); dn = np.clip(-pts[:, 1], 0, 2); side = pts[:, 3]; fr = side >= .5; bk = side <= -.5; a = sm(-.005, .40, dn)
     for i, uu in enumerate(u):
@@ -57,17 +58,17 @@ if WHICH == 'rail':
         P[:, i, 1] = pts[:, 0] + np.where(fr, a * (-.012 - f1), 0) + np.where(bk, a * (.016 + f2 * .8), 0); P[:, i, 2] = pts[:, 1] - np.where(fr, .007 * uu * a, -.006 * uu * a) - .0022 * uu * uu * (dn < .01)
     P[..., 1] = np.minimum(P[..., 1], .092 - .0042); S = Surf(P); cam = camera((.10, -1.72, -.225), (-.010, .0, -.283), 71, 8, (0, -.02, -.2)); fab, R = knit(wool, PAT, S, W, cam, per=PER)
     for y0, rid, sd, ex in ((S.L + .001, R, 5, .0), (-.001, 1, 6, .012)): pe, ne = S.at(np.full(60, y0), np.linspace(0, 1, 60)); tassels(wool, pe, np.tile([0, 0, -1.], (60, 1)), ne, rid, fab['rho'], .066, gravity=(0, 0, -1), stiff=.80, seed=sd, per=PER, keepout=lambda p, r: np.array([p[0], min(p[1], .092 - 1.3 * r), p[2]]))
-    label(S, S.L - .030, .175, turn=math.pi); d = Vector((.80, .74, -.60)); sun(d, 3.1, 1.5, (1, .925, .82)); window(d, (.02, .05, -.27), 1.6, (.25, .42), (2, 2), .03, spin=-.12); world((.87, .92, 1), .62); area((1.2, -1.6, .3), (0, 0, -.3), 1.6, 7, (.95, .97, 1))
+    label(S, S.L - .030, .175, turn=math.pi); d = Vector((.80, .74, -.60)); sun(d, 2.5, 2.2, (1, .945, .865)); window(d, (.02, .05, -.27), 1.6, (.25, .42), (2, 2), .03, spin=-.12); room('lythwood_room', .56, math.radians(60), .22, (.95, .98, 1.04))
 
 if WHICH == 'gift':
-    tb = plaster('stone', (.80, .77, .725), (.71, .68, .63), .85, 2.0, .0009, .00025); g0 = mesh('table', [(-3, -3, 0), (3, -3, 0), (3, 3, 0), (-3, 3, 0)], [(0, 1, 2, 3)]); g0.data.materials.append(tb); rot = math.radians(-13); c, s_ = math.cos(rot), math.sin(rot); BW, BD, BH, th = .322, .244, .066, .0024; tz = lambda x, y, z=0: (x * c - y * s_, x * s_ + y * c, z)
-    card = mat('card', (.80, .765, .70), .82, .2); n, l, b = nodes(card); f_ = noise(n, l, 900, 4); bump(n, l, b, f_.outputs['Fac'], .25, .0002)
+    tb = scan('rough_linen', .30, 1.12, (1., .95, .87), 1., rot=.5, bump_=1.); g0 = mesh('table', [(-3, -3, 0), (3, -3, 0), (3, 3, 0), (-3, 3, 0)], [(0, 1, 2, 3)]); g0.data.materials.append(tb); rot = math.radians(-13); c, s_ = math.cos(rot), math.sin(rot); BW, BD, BH, th = .322, .244, .066, .0024; tz = lambda x, y, z=0: (x * c - y * s_, x * s_ + y * c, z)
+    card = mat('card', (.70, .66, .59), .82, .2); n, l, b = nodes(card); f_ = noise(n, l, 900, 4); bump(n, l, b, f_.outputs['Fac'], .25, .0002)
     for sz, x, y, z in ((( BW, BD, th), 0, 0, th / 2), ((BW, th, BH), 0, -BD / 2, BH / 2), ((BW, th, BH), 0, BD / 2, BH / 2), ((th, BD, BH), -BW / 2, 0, BH / 2), ((th, BD, BH), BW / 2, 0, BH / 2)): box(sz, tz(x, y, z), card, .0007, (0, 0, rot))
     lid = [((BW + .008, BD + .008, th), 0, 0, 0)]; q = math.radians(-24)
     for sz, x, y, z in (((BW + .008, BD + .008, th), 0, 0, 0), ((BW + .008, th, .034), 0, -BD / 2 - .004, -.017), ((BW + .008, th, .034), 0, BD / 2 + .004, -.017), ((th, BD + .008, .034), -BW / 2 - .004, 0, -.017), ((th, BD + .008, .034), BW / 2 + .004, 0, -.017)):
         r2 = math.radians(-31); cc, ss = math.cos(r2), math.sin(r2); X, Yy = x * cc - y * ss, x * ss + y * cc; box(sz, (-.115 + X, .315 + Yy, .0355 + z), card, .0007, (0, 0, r2))
     # tissue: a big crumpled sheet that lines the box and spills over the rim
-    tis = mat('tissue', (.90, .88, .84), .75, .25, sss=.35); nx, ny = 240, 200; gx, gy = np.linspace(-1, 1, nx), np.linspace(-1, 1, ny); GX, GY = np.meshgrid(gx, gy, indexing='ij')
+    tis = mat('tissue', (.80, .785, .75), .75, .25, sss=.35); nx, ny = 240, 200; gx, gy = np.linspace(-1, 1, nx), np.linspace(-1, 1, ny); GX, GY = np.meshgrid(gx, gy, indexing='ij')
     def crease(x, y, seed, k):
         g = np.random.default_rng(seed); out = np.zeros_like(x)
         for i in range(k): an = g.uniform(0, TAU); ph = g.uniform(-1.2, 1.2); fq = g.uniform(2.5, 7); v = (np.cos(an) * x + np.sin(an) * y) * fq + ph; out += (np.abs((v % 2) - 1) - .5) * g.uniform(.4, 1) / fq
@@ -87,11 +88,13 @@ if WHICH == 'gift':
     im = Image.new('RGB', (580, 2650), (232, 226, 212)); dr = ImageDraw.Draw(im); ft = ImageFont.truetype('/System/Library/Fonts/Supplemental/Songti.ttc', 150, index=1)
     for i, chh in enumerate('手织'): bb = dr.textbbox((0, 0), chh, font=ft); dr.text((290 - (bb[0] + bb[2]) / 2, 1180 + i * 175 - bb[1]), chh, font=ft, fill=(66, 54, 46))
     im.save(OUTDIR + '/sleeve.png'); n, l, b = nodes(pap); t = n.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(OUTDIR + '/sleeve.png'); l.new(t.outputs['Color'], b.inputs['Base Color'])
-    d = Vector((.84, -.40, -.66)); sun(d, 3.1, 1.5, (1, .93, .84)); window(d, (.0, .05, .03), 1.5, (.24, .36), (2, 2), .028, spin=.12); world((.87, .92, 1), .60); area((-.8, -1.2, 1.3), (0, 0, 0), 1.4, 4, (.94, .97, 1))
+    d = Vector((.84, -.40, -.66)); sun(d, 2.7, 2.4, (1, .945, .865)); window(d, (.0, .05, .03), 1.5, (.24, .36), (2, 2), .028, spin=.12); room('lythwood_room', .66, math.radians(150), .22, (.95, .98, 1.04))
 
 if WHICH == 'neck': exec(open(HERE + '/neck.py').read())
 
 print('built', round(time.time() - t0, 1), 'rows', R, 'points', wool.n, 'fibres', wool.hairs, flush=True)
-res = pictures(wool, OUT, ROOM); np.savez_compressed(OUT + '.npz', **{k: v.astype(np.float32) for k, v in res.items()}); print('RESULT', WHICH, PAT, MODE, round(time.time() - t0, 1), 's')
+res = pictures(wool, OUT, ROOM); half = lambda k, v: v if v.dtype == np.uint16 else v.astype(np.float16)
+if ROOM: np.savez_compressed(f'{OUTDIR}/room-{WHICH}{"" if MODE == "final" else "_" + MODE}.npz', room=half('room', res.pop('room')))
+np.savez_compressed(OUT + '.part.npz', **{k: half(k, v) for k, v in res.items()}); os.replace(OUT + '.part.npz', OUT + '.npz'); print('RESULT', WHICH, PAT, MODE, round(time.time() - t0, 1), 's')
 for k in ('_room.exr', '_wool.exr', '_id.exr'):
     if os.path.exists(OUT + k): os.remove(OUT + k)

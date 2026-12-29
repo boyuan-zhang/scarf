@@ -80,17 +80,17 @@ S = Surf(finer(P1, 900, 91))
 print('settled', round(time.time() - t0, 1), 's, clear of the form by', round(float(skin(P1)[0].min()) * 1000, 1), 'mm; ends at', np.round([P1[0, :, 2].mean(), P1[-1, :, 2].mean()], 3), 'length', round(float(S.L), 3))
 
 # ---------------------------------------------------------------- the room: linen form, oak cap, limewashed wall
-wall = grid('wall', np.stack(np.meshgrid([-3., 3.], [.215], [-3., 3.], indexing='ij'), -1).reshape(2, 2, 3), plaster('lime', (.85, .825, .785), (.77, .745, .70), .93, 1.7, .0022, .0004))
+wall = grid('wall', np.stack(np.meshgrid([-3., 3.], [.215], [-3., 3.], indexing='ij'), -1).reshape(2, 2, 3), scan('painted_plaster_wall', 1.35, 1.38, (1.03, 1.0, .955), .75, rot=(math.radians(90), 0, 0), bump_=.9))
 def on_form(q, z, out=0.):
     a, bf, bb, n = section(np.asarray(z, float)); q, z = np.broadcast_arrays(np.asarray(q, float), np.asarray(z, float)); cs, sn = np.cos(q), np.sin(q); x = a * np.sign(cs) * np.abs(cs) ** (2 / n); b = np.where(sn < 0, bf, bb); y = b * np.sign(sn) * np.abs(sn) ** (2 / n); y = y * np.where(sn < 0, 1 + mound(x, z) / bf, 1); r = np.sqrt(x * x + y * y); return np.stack([x * (1 + out / r), y * (1 + out / r), z], -1)
 q_ = np.linspace(0, TAU, 181); z_ = PRO[::3, 0]; GZ, GQ = np.meshgrid(z_, q_, indexing='ij'); V_ = on_form(GQ, GZ); J_, I_ = GZ.shape; arc = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(V_[:, 135], axis=0), axis=1))]); UV_ = np.stack([GQ * .135, np.repeat(arc[:, None], I_, 1)], 2)
-linen = weave('linen', (.69, .605, .495), .0013, .95, .10); body = mesh('form', V_.reshape(-1, 3), [(j * I_ + i, j * I_ + i + 1, (j + 1) * I_ + i + 1, (j + 1) * I_ + i) for j in range(J_ - 1) for i in range(I_ - 1)], UV_.reshape(-1, 2)); body.data.materials.append(linen)
+linen = scan('rough_linen', .27, .92, (1., .90, .755), 1., bump_=1.2, coords='UV'); body = mesh('form', V_.reshape(-1, 3), [(j * I_ + i, j * I_ + i + 1, (j + 1) * I_ + i + 1, (j + 1) * I_ + i) for j in range(J_ - 1) for i in range(I_ - 1)], UV_.reshape(-1, 2)); body.data.materials.append(linen)
 seam = mat('seam', (.47, .39, .295), .95, .1)
 for q0, q1, z0 in ((-90, -90, -.004), (-52, -62, -.120), (-128, -118, -.120)): zs = np.linspace(z0, -.63, 160); tube(on_form(np.radians(q0 + (q1 - q0) * np.clip(-zs / .35, 0, 1)), zs, -.00030), [.00070] * len(zs), seam, 8)
 def turned(profile, m, sides=96):
     p = np.array(profile, float); t = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]); p = np.stack([np.interp(np.linspace(0, t[-1], 90), t, p[:, k]) for k in (0, 1)], 1); a = np.linspace(0, TAU, sides + 1); G = np.stack([np.outer(p[:, 0], np.cos(a)), np.outer(p[:, 0], np.sin(a)), np.repeat(p[:, 1:], sides + 1, 1)], 2); return grid('turned', G, m)
 def arcp(cx, cz, r, a0, a1, n=10): t = np.radians(np.linspace(a0, a1, n)); return [(cx + r * math.cos(k), cz + r * math.sin(k)) for k in t]
-oak = wood('oak', (.60, .43, .265), (.45, .305, .18), (1.2, 12, 12), 7, .40)
+oak = scan('oak_veneer_01', .5, 1.5, (1., .94, .82), .12, rot=(math.radians(90), 0, 0), bump_=.3, rough=.38)
 turned([(.0535, -.001), (.0572, -.0005)] + arcp(.0560, .0035, .0040, -80, 80) + [(.0525, .0085)] + arcp(.0490, .0110, .0032, -60, 88) + [(.0300, .0152), (.0150, .0166), (.0088, .0185), (.0074, .0225), (.0082, .0262)] + arcp(0, .0385, .0148, -56, 90, 16), oak)
 
 cam = camera((.13, -1.78, -.150), (.004, 0, -.2225), 90, 7, (0, -.135, -.16)); fab, R = knit(wool, PAT, S, W, cam, per=PER)
@@ -99,4 +99,4 @@ def off(p, r):
 for y0, rid, sd in ((S.L + .001, R, 5), (-.001, 1, 6)):
     pe, ne = S.at(np.full(60, y0), np.linspace(0, 1, 60)); p2 = S.at(np.full(60, y0 + (-.012 if rid == R else .012)), np.linspace(0, 1, 60))[0]; o_ = pe - p2; o_ = o_ / np.linalg.norm(o_, axis=1)[:, None] * .6 + np.array([0, 0, -.4]); tassels(wool, pe, o_, ne, rid, fab['rho'], .062, gravity=(0, 0, -1), stiff=.78, seed=sd, per=PER, keepout=off)
 label(S, S.L - .032, .19, turn=math.pi)   # the stitches run towards the neck here, so turn the words upright
-d = Vector((.80, .74, -.60)); sun(d, 3.2, 1.2, (1, .925, .82)); window(d, (-.075, .0, -.235), 1.5, (.275, .335), (2, 2), .042, spin=-.20); world((.87, .92, 1), .62); area((1.2, -1.6, .3), (0, 0, -.2), 1.6, 5, (.95, .97, 1))
+d = Vector((.80, .74, -.60)); sun(d, 2.5, 1.8, (1, .945, .865)); window(d, (-.075, .0, -.235), 1.5, (.275, .335), (2, 2), .042, spin=-.20); room('lythwood_room', .54, math.radians(60), .22, (.95, .98, 1.04))

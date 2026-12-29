@@ -429,32 +429,33 @@ function finish(){const s={...S,done:0};pose($('p3'),'fold',S);$('story').textCo
 function story(){const h=S.total?`，前后织了${span(S.total)}`:'';const a=S.born?new Date(S.born):null,b=new Date();const day=d=>`${d.getMonth()+1} 月 ${d.getDate()} 日`;return `${PAT[S.pat].n}，${S.st} 针，${S.done} 行${h}。${a&&a.toDateString()!==b.toDateString()?`从 ${day(a)}织到 ${day(b)}。`:''}`}
 
 /* ===== photographs: rendered once in white wool, dyed here in her own colours ===== */
-const ROWS={"fold":{"cable":417,"garter":584,"rib1":403,"rib2":403,"brioche":306,"check":431,"moss2":445,"seed":501,"stock":390,"twill":403,"mesh":278,"rib3":403},"gift":{"cable":414,"garter":580,"rib1":400,"rib2":400,"brioche":304,"check":428,"moss2":442,"seed":497,"stock":387,"twill":400,"mesh":276,"rib3":400},"rail":{"cable":317,"garter":444,"rib1":307,"rib2":307,"brioche":233,"check":328,"moss2":339,"seed":381,"stock":296,"twill":307,"mesh":212,"rib3":307},"neck":{"brioche":414,"cable":564,"check":583,"garter":790,"mesh":376,"moss2":602,"rib1":545,"rib2":545,"rib3":545,"seed":677,"stock":527,"twill":545}},PV='affd5433',PW=1080,PH=1350,SHOTS=[['fold','叠好',.47],['rail','挂起来',.40],['neck','围上',.5],['gift','装进礼盒',.5]];
+const ROWS={"fold":{"cable":417,"garter":584,"rib1":403,"rib2":403,"brioche":306,"check":431,"moss2":445,"seed":501,"stock":390,"twill":403,"mesh":278,"rib3":403},"gift":{"cable":414,"garter":580,"rib1":400,"rib2":400,"brioche":304,"check":428,"moss2":442,"seed":497,"stock":387,"twill":400,"mesh":276,"rib3":400},"rail":{"cable":317,"garter":444,"rib1":307,"rib2":307,"brioche":233,"check":328,"moss2":339,"seed":381,"stock":296,"twill":307,"mesh":212,"rib3":307},"neck":{"brioche":414,"cable":564,"check":583,"garter":790,"mesh":376,"moss2":602,"rib1":545,"rib2":545,"rib3":545,"seed":677,"stock":527,"twill":545},"fold2":{"cable":417,"size":[1440,1800],"rib2":403}},PV='691d520f',DIM=k=>ROWS[k]&&ROWS[k].size||[1080,1350],SHOTS=[['fold','叠好',.47],['rail','挂起来',.40],['neck','围上',.5],['gift','装进礼盒',.5]];
 const LIN=Float32Array.from({length:256},(_,i)=>{const v=i/255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4}),GAM=Uint8Array.from({length:4097},(_,i)=>{const v=i/4096;return Math.min(255,255*(v<=.0031308?12.92*v:1.055*v**(1/2.4)-.055)+.5|0)});
 const FILM=new Map();
-function film(name,h){let f=FILM.get(name);FILM.delete(name);if(!f){f=(async()=>{const im=new Image();im.src=`photos/${name}?v=${PV}`;await im.decode();const c=document.createElement('canvas');c.width=PW;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);const d=g.getImageData(0,0,PW,h).data;c.width=c.height=0;return d})();f.catch(()=>FILM.delete(name))}
+function film(name,PW,h){let f=FILM.get(name);FILM.delete(name);if(!f){f=(async()=>{const im=new Image();im.src=`photos/${name}?v=${PV}`;await im.decode();const c=document.createElement('canvas');c.width=PW;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);const d=g.getImageData(0,0,PW,h).data;c.width=c.height=0;return d})();f.catch(()=>FILM.delete(name))}
   FILM.set(name,f);while(FILM.size>6)FILM.delete(FILM.keys().next().value);return f}
-const has=(scene,s)=>!!(ROWS[scene]&&ROWS[scene][s.pat]);
+const real=(k,s)=>ROWS[k+'2']&&ROWS[k+'2'][s.pat]?k+'2':k,has=(k,s)=>{const r=real(k,s);return!!(ROWS[r]&&ROWS[r][s.pat])};   // the better edition where there is one
 /* one picture: light on the wool times the colour of the row it belongs to, laid over the room */
 async function develop(cv,scene,s,y0,h,still){
-  const R=ROWS[scene][s.pat],n=`${scene}-${s.pat}`,[room,wool,tags]=await Promise.all([film(scene+'.jpg',PH),film(n+'.webp',PH*2),film(n+'-r.webp',PH)]);if(still&&!still())return false;
+  scene=real(scene,s);
+  const [PW,PH]=DIM(scene),fine=!!ROWS[scene].size,R=ROWS[scene][s.pat],n=`${scene}-${s.pat}`,[room,wool,tags]=await Promise.all([film(scene+'.jpg',PW,PH),film(n+'.webp',PW,PH*2),film(n+'-r.webp',PW,PH)]);if(still&&!still())return false;
   const K=s.cs.map(c=>rgb(c).map(v=>LIN[v])),m=K.length,N=s.target>0?s.target:R,T=new Uint8Array(1024);
   for(let i=1;i<=R;i++){const r=N>=R?(i<=R/2?i:N-R+i):Math.max(1,Math.round(i/R*N));T[i]=Math.max(0,s.cs.indexOf(colourOf(s,r)))}
   for(let b=0;b<3;b++)T[1000+b]=b%m;
-  const len=PW*h,from=y0*PW*4,A=PW*PH*4,k=new Uint8Array(len);for(let i=0,j=from;i<len;i++,j+=4)k[i]=T[tags[j]>>3|tags[j+1]>>3<<5];
+  const len=PW*h,from=y0*PW*4,A=PW*PH*4,k=new Uint8Array(len),k2=new Uint8Array(len),part=new Uint8Array(len);for(let i=0,j=from;i<len;i++,j+=4){const id=tags[j]>>3|tags[j+1]>>3<<5;k[i]=T[id];if(fine){const t=tags[j]&7;if(t){const c=T[id+tags[j+2]-128&1023];if(c!==k[i]){k2[i]=c;part[i]=t}}}}
   const o=new ImageData(PW,h),d=o.data,hi=K.map(c=>.013*(1-(c[0]*.3+c[1]*.59+c[2]*.11))),soft=v=>v<.8?v:.8+.2*(1-Math.exp((.8-v)/.2));
   for(let i=0,j=from,q=0;i<len;i++,j+=4,q+=4){const a=wool[A+j]/255;d[q+3]=255;if(!a){d[q]=room[j];d[q+1]=room[j+1];d[q+2]=room[j+2];continue}
-    const c=k[i],l=i?k[i-1]:c,r=i+1<len?k[i+1]:c,u=i>=PW?k[i-PW]:c,b=i+PW<len?k[i+PW]:c,C=K[c],even=l===c&&r===c&&u===c&&b===c;
+    const c=k[i],C=K[c],t=part[i]/6,D=K[k2[i]],l=fine?c:i?k[i-1]:c,r=fine?c:i+1<len?k[i+1]:c,u=fine?c:i>=PW?k[i-PW]:c,b=fine?c:i+PW<len?k[i+PW]:c,even=l===c&&r===c&&u===c&&b===c;
     const y0=LIN[wool[j]],y1=LIN[wool[j+1]],y2=LIN[wool[j+2]],y=(y0*.3+y1*.59+y2*.11)*.62;
-    for(let e=0;e<3;e++){const w=even?C[e]:C[e]*.44+(K[l][e]+K[r][e]+K[u][e]+K[b][e])*.14,v=soft((LIN[wool[j+e]]*.38+y)*1.56*(w+hi[c]));d[q+e]=GAM[(LIN[room[j+e]]*(1-a)+v*a)*4096|0]}}
+    for(let e=0;e<3;e++){const w=t?C[e]*(1-t)+D[e]*t:even?C[e]:C[e]*.44+(K[l][e]+K[r][e]+K[u][e]+K[b][e])*.14,v=soft((LIN[wool[j+e]]*.38+y)*1.56*(w+hi[c]));d[q+e]=GAM[(LIN[room[j+e]]*(1-a)+v*a)*4096|0]}}
   cv.width=PW;cv.height=h;cv.getContext('2d').putImageData(o,0,0);return true}
 /* put a picture into a frame on the screen; the newest wish wins, and without a picture the drawing stays */
-async function pose(cv,scene,s,miss){const me=cv.job=(cv.job||0)+1,b=cv.parentNode.getBoundingClientRect(),h=Math.min(PH,Math.max(200,Math.round(PW*b.height/Math.max(1,b.width)))),mid=SHOTS.find(x=>x[0]===scene)[2]*PH,y=Math.round(Math.min(PH-h,Math.max(0,mid-h/2)));
+async function pose(cv,scene,s,miss){const me=cv.job=(cv.job||0)+1,b=cv.parentNode.getBoundingClientRect(),[PW,PH]=DIM(real(scene,s)),h=Math.min(PH,Math.max(200,Math.round(PW*b.height/Math.max(1,b.width)))),mid=SHOTS.find(x=>x[0]===scene)[2]*PH,y=Math.round(Math.min(PH-h,Math.max(0,mid-h/2)));
   if(!has(scene,s)){cv.classList.remove('on');miss&&miss();return}
   try{if(await develop(cv,scene,s,y,h,()=>cv.job===me))cv.classList.add('on')}catch(e){if(cv.job===me){cv.classList.remove('on');miss&&miss()}}}
 let from='cover';
 async function gallery(s){from=['cover','studio','fin'].find(k=>!$(k).hidden)||'cover';show('shots');const el=$('reel');el.innerHTML='';el.scrollTop=0;const me=el.job=(el.job||0)+1,L=SHOTS.filter(x=>has(x[0],s)).map(([k,n],i)=>{const f=make('figure'),im=make('img'),c=make('figcaption');im.alt=n;c.append(make('b','',n),make('span','',i?'':'长按照片，可以存到手机'));f.append(im,c);el.append(f);return[k,im]});
-  for(const [k,im] of L){const cv=document.createElement('canvas');try{await develop(cv,k,s,0,PH)}catch(e){im.closest('figure').remove();continue}if(el.job!==me)return;await new Promise(r=>cv.toBlob(b=>{im.src=URL.createObjectURL(b);im.onload=()=>setTimeout(()=>URL.revokeObjectURL(im.src),6e4);r()},'image/jpeg',.92));cv.width=cv.height=0}}
+  for(const [k,im] of L){const cv=document.createElement('canvas');try{await develop(cv,k,s,0,DIM(real(k,s))[1])}catch(e){im.closest('figure').remove();continue}if(el.job!==me)return;await new Promise(r=>cv.toBlob(b=>{im.src=URL.createObjectURL(b);im.onload=()=>setTimeout(()=>URL.revokeObjectURL(im.src),6e4);r()},'image/jpeg',.92));cv.width=cv.height=0}}
 
 /* ===== studio ===== */
 function plan(){const p=PAT[D.pat],stripe=D.cs.length>1?Math.max(2,Math.round(D.stripe/2)*2):0,o={pat:D.pat,cs:[...D.cs],style:D.style,stripe,bg:D.bg||'',name:D.name,gs:D.gs,gr:D.gr};
@@ -584,7 +585,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)stayOn()})
 /* her progress is kept by the copy on the home screen, so say that first */
 if(location.protocol==='https:'&&!navigator.standalone&&!matchMedia('(display-mode:standalone)').matches){$('home').hidden=false;$('home').textContent=/MicroMessenger/i.test(navigator.userAgent)?'微信里存不住进度。先点右上角的 ···，选用浏览器打开。':'先把它放到桌面：点「分享」，选「添加到主屏幕」。以后从桌面打开，才记得住织到哪儿。'}
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='new'&&performance.now()<15000&&!sessionStorage.fresh){sessionStorage.fresh=1;location.reload()}})}
-if(navigator.standalone||matchMedia('(display-mode:standalone)').matches)setTimeout(async()=>{for(const [k] of SHOTS)if(ROWS[k])for(const f of [`${k}.jpg`,...Object.keys(ROWS[k]).flatMap(p=>[`${k}-${p}.webp`,`${k}-${p}-r.webp`])])try{await fetch(`photos/${f}?v=${PV}`)}catch(e){return}},8000);
+if(navigator.standalone||matchMedia('(display-mode:standalone)').matches)setTimeout(async()=>{for(const k of Object.keys(ROWS))for(const f of [`${k}.jpg`,...Object.keys(ROWS[k]).filter(p=>p!=='size').flatMap(p=>[`${k}-${p}.webp`,`${k}-${p}-r.webp`])])try{await fetch(`photos/${f}?v=${PV}`)}catch(e){return}},8000);
 (document.fonts&&document.fonts.load?document.fonts.load('600 20px Song','围巾'):Promise.resolve()).catch(()=>{}).then(()=>show('cover'));
 </script>
 </body>

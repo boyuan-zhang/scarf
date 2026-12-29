@@ -21,4 +21,4 @@ for _ in range(14):
     if not m.any(): break
     for ax, s in ((0, 1), (0, -1), (1, 1), (1, -1)): q = np.roll(I, s, ax); k = (I == 0) & (q > 0); I[k] = q[k]
 col = lut[I]; light = w[..., :3] / .8; lum = (C[0] @ np.array([.3, .59, .11])); o = rm * (1 - al) + light * col + light * .010
-o = np.clip(o, 0, None); o = np.where(o < .6, o, .6 + .4 * (1 - np.exp(-(o - .6) / .4))); s = np.where(o <= .0031308, 12.92 * o, 1.055 * np.maximum(o, 1e-6) ** (1 / 2.4) - .055); Image.fromarray((s.clip(0, 1) * 255).astype('uint8')).save(out); print(out, 'rows seen', R, 'light max', round(float(np.percentile(light[al[..., 0] > .9], 99.5)), 2))
+o = np.clip(o, 0, None); o = np.where(o < .6, o, .6 + .4 * (1 - np.exp(-(o - .6) / .4))); s = np.where(o <= .0031308, 12.92 * o, 1.055 * np.maximum(o, 1e-6) ** (1 / 2.4) - .055); Image.fromarray((s.clip(0, 1) * 255).astype('uint8')).save(out, quality=93); print(out, 'rows seen', R, 'light max', round(float(np.percentile(light[al[..., 0] > .9], 99.5)), 2))

@@ -5,3 +5,4 @@ __pycache__/
 *.exr
 render/out/
 node_modules/
+渲染图/

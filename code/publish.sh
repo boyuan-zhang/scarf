@@ -4,8 +4,9 @@ set -e
 cd "${0:A:h}/.."
 python3 -I code/build.py
 O=$(mktemp -d)
-node code/test.mjs > $O/chrome.txt & T=$!
-swiftc -O code/apple.swift -o $O/apple 2>/dev/null; $O/apple "file://$PWD/index.html" $O/a 390 664 light > $O/apple.txt
+python3 -m http.server 8471 --bind 127.0.0.1 --directory "$PWD" > /dev/null 2>&1 & W=$!; trap "kill $W 2>/dev/null" EXIT; sleep .6; U=http://127.0.0.1:8471/
+node code/test.mjs $U > $O/chrome.txt & T=$!
+swiftc -O code/apple.swift -o $O/apple 2>/dev/null; $O/apple $U $O/a 390 664 light > $O/apple.txt
 wait $T || true
 echo "Chrome: $(grep -c '^ok' $O/chrome.txt) ok, $(grep -vc '^ok' $O/chrome.txt || true) not ok"; grep -v '^ok' $O/chrome.txt || true
 echo "Safari engine: $(ls $O/a-*.png | wc -l | tr -d ' ') screens drawn, overlaps: $(grep -c OVERLAP $O/apple.txt || true)"

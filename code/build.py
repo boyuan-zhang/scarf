@@ -10,4 +10,6 @@ if not os.path.exists(k):
     subprocess.run([cache + '/ft/bin/pyftsubset', cache + '/LXGWWenKai-Light.ttf', '--text-file=' + cache + '/text.txt', '--flavor=woff2', '--layout-features=kern,palt,halt', '--no-hinting', '--desubroutinize', '--output-file=' + k], check=True)
     for f in os.listdir(here):
         if re.fullmatch(r'font-[0-9a-f]{8}\.woff2', f) and f'{here}/{f}' != k: os.remove(f'{here}/{f}')
-d = open(k, 'rb').read(); out = s.replace('__FONT__', base64.b64encode(d).decode()); open(here + '/../index.html', 'w', encoding='utf-8').write(out); print(len(t), 'characters, font', len(d) // 1024, 'KB, page', len(out) // 1024, 'KB')
+d = open(k, 'rb').read(); pics = here + '/../photos/'; rows = open(pics + 'rows.json').read() if os.path.exists(pics + 'rows.json') else '{}'; h = hashlib.md5()
+for f in sorted(os.listdir(pics)) if os.path.isdir(pics) else []: h.update(f.encode() + open(pics + f, 'rb').read())
+out = s.replace('__FONT__', base64.b64encode(d).decode()).replace('__ROWS__', rows.replace(' ', '')).replace('__PV__', h.hexdigest()[:8]); open(here + '/../index.html', 'w', encoding='utf-8').write(out); print(len(t), 'characters, font', len(d) // 1024, 'KB, page', len(out) // 1024, 'KB')

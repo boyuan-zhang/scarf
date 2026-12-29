@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="还要织么？">
+<meta name="theme-color" content="#ebe6dd">
+<meta name="robots" content="noindex">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="manifest" href="app.webmanifest">
+<title>啊...还要织么？</title>
+<!-- 标题字体：霞鹜文楷 LXGW WenKai，SIL Open Font License 1.1 -->
+<style>
+@font-face{font-family:Song;font-weight:300 700;src:url(data:font/woff2;base64,__FONT__) format("woff2")}
+:root{--ground:#ebe6dd;--panel:#fbfaf8;--tint:#e4dacc;--ink:#35302b;--soft:#6c6864;--yarn:#b88c5e;
+  --song:Song,"Kaiti SC","Songti SC",serif;--ease:cubic-bezier(.22,.8,.26,1)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;height:100%}
+body{height:100%;overflow:hidden;background:var(--ground);color:var(--ink);font:16px/1.7 "PingFang SC","Hiragino Sans GB",system-ui,sans-serif;letter-spacing:.015em;text-spacing-trim:trim-start;transition:background .5s,color .5s}
+button,input{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;touch-action:manipulation;cursor:pointer;-webkit-user-select:none;user-select:none}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+[hidden]{display:none!important}
+canvas{display:block}
+h1,h2,.song{font-family:var(--song);font-weight:400}
+main{position:fixed;inset:0;max-width:560px;margin:0 auto;display:grid}
+.stage{position:relative;min-width:0;min-height:0;overflow:hidden}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.sheet{position:relative;min-width:0;background:var(--panel);border-radius:34px 34px 0 0;padding-top:12px;transition:background .5s}
+.pill{min-height:54px;border-radius:27px;padding:0 26px;background:var(--ink);color:var(--panel);font-size:17px;font-weight:500;letter-spacing:.06em;transition:transform .16s var(--ease),background .5s}
+.pill:active{transform:scale(.97)}
+.pill.light{background:var(--tint);color:var(--ink)}
+
+/* cover */
+#cover{grid-template-rows:1fr auto}
+.foot #home{margin:16px 0 0;font-size:14px;line-height:1.75;color:var(--soft)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{min-height:100px;border-radius:24px;padding:17px 18px;text-align:left;background:var(--tint);display:grid;align-content:space-between;transition:transform .16s var(--ease),background .5s}
+.card:active{transform:scale(.97)}
+.card b{font-family:var(--song);font-weight:400;font-size:22px;line-height:1.3;letter-spacing:.03em}
+.card small{font-size:14px;line-height:1.5;color:var(--soft)}
+.card.main{background:var(--ink);color:var(--panel);order:-1}
+.card.main small{color:inherit;opacity:.72}
+.foot{padding:32px 28px calc(28px + env(safe-area-inset-bottom));background:var(--panel);border-radius:34px 34px 0 0;margin-top:-34px;position:relative;transition:background .5s}
+.foot h1{font-size:clamp(33px,10.4vw,41px);line-height:1.3;letter-spacing:.02em;white-space:nowrap}
+.foot p{margin:10px 0 26px;font-size:16px;line-height:1.8;color:var(--soft)}
+.foot .pill{width:100%;display:block}
+.foot .pill+.pill{margin-top:10px}
+
+/* studio */
+#studio{grid-template-rows:auto 1fr auto;padding-top:env(safe-area-inset-top)}
+.bar{display:grid;grid-template-columns:72px 1fr 72px;align-items:center;height:48px;padding:0 10px}
+.bar button{height:44px;text-align:left;padding:0 12px}
+.bar button:last-child{text-align:right}
+.bar input,.bar h1{border:0;background:none;text-align:center;font-family:var(--song);font-weight:400;font-size:19px;letter-spacing:.03em;width:100%;outline-offset:0;border-radius:10px;padding:6px 0;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+.tabs{display:flex;justify-content:space-between;align-items:baseline;padding:6px 24px 0}
+.tabs button{height:46px;padding:0 3px;font-size:16px;color:var(--soft);transition:color .2s}
+.tabs [aria-selected=true]{color:var(--ink);font-family:var(--song);font-weight:400;font-size:23px;letter-spacing:.04em}
+#pane{height:200px;overflow:hidden auto;padding:8px 0 0;overscroll-behavior:contain}
+.scroll{display:flex;gap:10px;overflow:auto hidden;padding:4px 20px 6px;scrollbar-width:none;scroll-padding:20px}
+.scroll::-webkit-scrollbar{display:none}
+.scroll>*{flex:none}
+.seg{display:flex;gap:2px;padding:0 16px 8px}
+.seg button{flex:1;height:38px;border-radius:19px;font-size:15px;color:var(--soft)}
+.seg [aria-pressed=true]{background:var(--tint);color:var(--ink);font-weight:500}
+.pat{width:92px;font-size:16px;line-height:1.25;color:var(--soft)}
+.pat canvas{width:92px;height:92px;border-radius:22px;margin-bottom:8px;transition:transform .25s var(--ease)}
+.look{width:76px;font-size:14px;white-space:nowrap}
+.look canvas{width:76px;height:76px;border-radius:19px;margin-bottom:7px}
+.pat[aria-pressed=true]{color:var(--ink);font-weight:500}
+.pat[aria-pressed=true] canvas{box-shadow:0 0 0 3px var(--panel),0 0 0 5.5px var(--ink)}
+.pat:active canvas{transform:scale(.95)}
+.note{padding:4px 24px 0;font-size:15px;line-height:1.7;color:var(--soft);text-wrap:balance}
+.slots{display:flex;gap:4px;padding:0 16px 2px;overflow:auto hidden;scrollbar-width:none}
+.slot{flex:none;display:flex;align-items:center;gap:6px;height:46px;border-radius:23px;padding:0 4px;font-size:15px;white-space:nowrap}
+.slot canvas{width:38px;height:38px}
+.slot[aria-pressed=true]{background:var(--tint);padding-right:14px}
+.plus{padding:0 12px;margin-left:2px;background:var(--ground)}
+.plus+.plus{background:none;margin:0}
+.balls{display:grid;grid-template-rows:repeat(2,48px);grid-auto-flow:column;grid-auto-columns:max-content;gap:0 3px;overflow:auto hidden;padding:2px 16px 4px;scrollbar-width:none}
+.balls::-webkit-scrollbar{display:none}
+.ball{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;position:relative}
+.ball canvas{width:42px;height:42px;transition:transform .25s var(--ease)}
+.ball[aria-pressed=true]{background:var(--tint)}
+.help{grid-row:span 2;width:50px;margin:3px 0;border-radius:25px;background:var(--ink);color:var(--ground);font-size:15px;font-weight:600;line-height:1.5;writing-mode:vertical-rl;letter-spacing:.12em;display:grid;place-items:center}
+.help:active{transform:scale(.95)}
+.lab{grid-row:span 2;width:26px;writing-mode:vertical-rl;letter-spacing:.2em;font-size:14px;color:var(--soft);display:grid;place-items:center}
+.ball:active canvas{transform:rotate(40deg) scale(.94)}
+.word{border-radius:27px;background:var(--tint);width:auto;padding:0 14px;position:relative;overflow:hidden;white-space:nowrap;display:grid;place-items:center;height:46px;align-self:center;font-size:15px}
+.word input{position:absolute;inset:0;opacity:0;width:100%;height:100%}
+.chip{min-height:48px;border-radius:24px;padding:0 18px;background:var(--ground);font-size:16px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--panel);font-weight:500}
+.step{display:grid;grid-template-columns:1fr 48px minmax(84px,auto) 48px;align-items:center;padding:0 12px 0 22px;height:50px}
+.step>button{height:48px;width:48px;border-radius:24px;font-size:26px;line-height:1;font-weight:300}
+.step>button:active{background:var(--tint)}
+.step label{display:flex;justify-content:center;align-items:baseline;gap:4px}
+.step input{width:3.2ch;border:0;background:none;text-align:right;font-family:var(--song);font-weight:400;font-size:28px;outline:none;padding:0;border-radius:6px}
+.step small{font-size:15px}
+.step input::placeholder{color:var(--soft);font-size:18px;font-family:inherit}
+.cta{display:grid;grid-template-columns:1fr auto;align-items:center;gap:14px;padding:8px 24px calc(18px + env(safe-area-inset-bottom)) 24px}
+.cta b{display:block;font-family:var(--song);font-weight:400;font-size:22px;line-height:1.4;letter-spacing:.02em}
+.cta small{display:block;font-size:14px;line-height:1.6;color:var(--soft)}
+
+/* knitting */
+#c2{position:absolute;inset:0;width:100%;height:100%}
+#knit>.bar{position:absolute;inset:env(safe-area-inset-top) 0 auto}
+#tray{position:absolute;inset:auto 0 0;height:calc(330px + env(safe-area-inset-bottom));padding:42px 24px 0;display:grid;grid-template-rows:20px 88px 42px 1fr;pointer-events:none}
+#tray button{pointer-events:auto}
+.left{display:grid;grid-template-columns:46% 1fr;font-size:14px;line-height:20px;color:var(--soft)}
+.now{display:grid;grid-template-columns:46% 1fr;align-items:center}
+#jump{display:flex;align-items:baseline;gap:6px;font-family:var(--song);font-weight:400;font-size:17px;color:var(--soft);white-space:nowrap;height:76px}
+#num{font-size:76px;line-height:76px;letter-spacing:-.03em;font-weight:400;color:var(--ink)}
+.how{min-width:0}
+.how b{display:block;font-weight:400;font-size:27px;line-height:1.35;letter-spacing:.03em;white-space:nowrap}
+.how span{display:block;font-size:14px;line-height:1.5;color:var(--soft);text-wrap:balance}
+.how .swap{font-weight:500;color:var(--ink)}
+#band{width:100%;height:34px}
+.hand{display:grid;grid-template-columns:1fr 150px 1fr;margin:0 -14px;padding-bottom:env(safe-area-inset-bottom)}
+#tap{display:grid;align-items:end;justify-items:center;padding-bottom:10px;font-size:16px;font-weight:500;letter-spacing:.04em;line-height:1.5;border-radius:40px;position:relative}
+#tap::before{content:"";position:absolute;inset:-6px -34px 0}
+.hand>button:not(#tap){align-self:end;height:50px;padding:0 10px 5px;font-size:15px;z-index:1}
+#undo{justify-self:start}#say{justify-self:end}
+#say[aria-pressed=true]{font-weight:700}
+#say[aria-pressed=true]::before{content:"";display:inline-block;width:8px;height:8px;border-radius:4px;background:var(--yarn);margin-right:6px;vertical-align:1px}
+#undo:disabled{opacity:.35}
+
+/* finished */
+#fin{grid-template-rows:1fr auto;background:var(--ground)}
+
+/* question */
+#veil{position:fixed;inset:0;background:var(--ink);opacity:.28;animation:in .25s}
+.ask{position:fixed;inset:auto 0 0;max-width:560px;margin:0 auto;background:var(--panel);border-radius:32px 32px 0 0;padding:30px 24px calc(24px + env(safe-area-inset-bottom));animation:up .34s var(--ease)}
+.ask h2{font-size:26px;line-height:1.4;letter-spacing:.02em}
+.ask p{margin-top:8px;font-size:16px;line-height:1.75;color:var(--soft)}
+.ask .two{gap:10px;margin-top:24px}
+.ask .pill{padding:0 10px}
+#askN{width:100%;border:0;background:var(--tint);border-radius:20px;font-family:var(--song);font-weight:400;font-size:44px;text-align:center;padding:8px 16px;margin-top:16px;outline:none}
+@keyframes up{from{transform:translateY(100%)}}@keyframes in{from{opacity:0}}
+@media (max-height:600px){#pane{height:192px}#tray{height:calc(312px + env(safe-area-inset-bottom));grid-template-rows:20px 78px 40px 1fr}#num{font-size:66px}.foot{padding-top:24px}.foot h1{font-size:33px}.foot p{margin:4px 0 16px;line-height:1.65}.card{min-height:82px;padding:13px 16px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<main id="cover" hidden>
+  <div class="stage"><canvas id="c0" role="img" aria-label="一条挂在棒针上的围巾"></canvas></div>
+  <div class="foot">
+    <h1>啊...还要织么？</h1>
+    <p>每织完一行，点一下毛线球，<br>织到哪儿我都帮你记着。</p>
+    <div class="two"><button class="card" data-mode="on"><b>继续织</b><small id="where"></small></button><button class="card" data-mode="new"><b>开始新围巾</b><small>挑花样，配颜色</small></button></div>
+    <p id="home" hidden></p>
+  </div>
+</main>
+
+<main id="studio" hidden>
+  <div class="bar"><button id="back">返回</button><input id="nm" value="" placeholder="给它起个名字" maxlength="12" aria-label="这条围巾叫什么"><span></span></div>
+  <div class="stage"><canvas id="c1" role="img" aria-label="围巾的样子"></canvas></div>
+  <div class="sheet">
+  <div class="tabs" id="tabs" role="tablist"></div>
+  <section id="pane"></section>
+  <div class="cta"><p><b id="ans"></b><small id="ans2"></small></p><button class="pill" id="go">开始织</button></div>
+  </div>
+</main>
+
+<main id="knit" hidden>
+  <canvas id="c2" role="img" aria-label="织好的围巾"></canvas>
+  <div class="bar"><button id="top">首页</button><h1 id="name"></h1><button id="menu">设置</button></div>
+  <div id="tray">
+    <p class="left"><span id="togo"></span><span id="eta"></span></p>
+    <div class="now">
+      <button id="jump" aria-label="改行数"><span>第</span><strong id="num">1</strong><span>行</span></button>
+      <div class="how"><span id="rep"></span><b class="song" id="how"></b><span id="how2"></span></div>
+    </div>
+    <canvas id="band" aria-hidden="true"></canvas>
+    <div class="hand"><button id="undo">退一行</button><button id="tap">织完这一行</button><button id="say" aria-pressed="false">念给我听</button></div>
+  </div>
+</main>
+
+<main id="fin" hidden>
+  <div class="stage"><canvas id="c3" role="img" aria-label="织好的围巾"></canvas></div>
+  <div class="foot"><h1>织好了</h1><p id="story"></p><button class="pill" id="finNew">开始新围巾</button><button class="pill light" id="finMore">再织几行</button></div>
+</main>
+
+<div id="veil" hidden></div>
+<div class="ask" id="ask" role="dialog" aria-modal="true" aria-labelledby="askT" hidden>
+  <h2 id="askT"></h2><p id="askP"></p>
+  <input id="askN" inputmode="numeric" aria-label="行数" hidden>
+  <div class="two"><button class="pill" id="yes"></button><button class="pill light" id="no"></button></div>
+</div>
+
+<script>
+/* ===== what can be chosen ===== */
+const $=id=>document.getElementById(id), KEY='scarf2', TAU=Math.PI*2;
+const YARN=[['象牙','#f0e9db'],['燕麦','#ddd2be'],['骆驼','#b88c5e'],['太妃','#7d5a40'],['可可','#4a3228'],['桃花心木','#6e2c2f'],['勃艮第','#5f1f2d'],['樱桃红','#a11f30'],['番茄红','#c93f32'],['陶土','#cf917d'],['蜜桃','#efb595'],['黄油','#f1dfa6'],['芥末','#b8913a'],['焦橄榄','#646049'],['鼠尾草','#a7b09a'],['森林绿','#22463a'],['海王星绿','#7fbb9e'],['水花蓝','#85ced1'],['冰蓝','#b9cede'],['电光蓝','#2f5bd0'],['深海','#173d59'],['海军蓝','#1f2c44'],['丁香','#b7a8c6'],['葡萄紫','#4b2c55'],['紫红','#9e2c6a'],['毛地黄粉','#b98391'],['玫瑰粉','#dba9ad'],['珍珠灰','#cfd0ce'],['炭灰','#55595d'],['墨黑','#242528'],['雾灰','#8b98a5'],['苔绿','#4f5a45'],['香料棕','#7f3f2f'],['太阳黄','#e0b03c']];
+/* pairings: classics of the wardrobe, the pairs of autumn-winter 2026/27, and Pantone's colour of 2027 */
+const C=n=>YARN.find(y=>y[0]===n)[1], set=(n,cs,style,stripe,bg,d)=>({n,cs:cs.split(' ').map(C),style,stripe,bg,d});
+const LOOKS={
+  best:[
+    set('不出错','骆驼 象牙 墨黑','thin',20,'#ebe6dd','骆驼、象牙、墨黑，配什么都对。'),
+    set('今年最红','勃艮第 黄油','thin',22,'#efe8e0','勃艮第配黄油，今年秋冬到处都是。'),
+    set('年度色','水花蓝 象牙 可可','even',18,'#e8efee','水花蓝是 2027 年的年度色。'),
+    set('过年','樱桃红 象牙','ends',12,'#f0e8e4','红底两道白，喜气，不俗。'),
+    set('配黑大衣','冰蓝 象牙 雾灰','even',18,'#eaeff3','黑大衣领口透出一点亮。'),
+    set('配驼色大衣','海军蓝 骆驼 象牙','ends',14,'#e6e8ec','海军蓝压得住驼色。'),
+    set('配羽绒服','珍珠灰 黄油','thin',18,'#ecebe5','浅灰里一道奶黄，轻快。'),
+    set('显白','勃艮第 玫瑰粉','even',18,'#f0e7e7','深红最衬肤色。'),
+    set('送妈妈','毛地黄粉 桃花心木 象牙','thin',20,'#f0e9e6','旧玫瑰色，温柔有气质。'),
+    set('送爸爸','海军蓝 炭灰 珍珠灰','ends',12,'#e7e9ec','深蓝两头带灰，稳重。'),
+    set('送女儿','玫瑰粉 黄油 水花蓝 象牙','mix',10,'#f1ebe8','像一把水果糖。'),
+    set('最省心','骆驼','even',20,'','一种颜色织到底，不用换线。')],
+  one:[['象牙','麻花织出来最好看。'],['燕麦','暖一点的白，天天能戴。'],['骆驼','配什么大衣都对。'],['可可','比黑色软，比驼色沉。'],['勃艮第','今年秋冬最红的颜色。'],['樱桃红','一条红围巾，过年正好。'],['黄油','淡淡的奶黄，衬肤色。'],['焦橄榄','低调，耐看。'],['森林绿','深绿配驼色大衣。'],['水花蓝','2027 年的年度色。'],['冰蓝','干净，显白。'],['海军蓝','没有黑色那么严肃。'],['丁香','淡紫，温柔。'],['玫瑰粉','旧旧的粉，不甜腻。'],['珍珠灰','百搭的浅灰。'],['墨黑','什么都能配。']].map(([n,d])=>set(n,n,'even',20,'',d)),
+  two:[
+    set('勃艮第黄油','勃艮第 黄油','thin',22,'#efe8e0','今年秋冬最红的一对。'),
+    set('牛奶焦糖','骆驼 象牙','even',20,'#ebe6dd','骆驼配象牙，暖和干净。'),
+    set('巧克力电光','可可 电光蓝','ends',14,'#eae5e0','可可打底，两头跳出电光蓝。'),
+    set('可可冰蓝','可可 冰蓝','even',18,'#e9e8e6','甜品店里的两种颜色。'),
+    set('黑白','墨黑 象牙','thin',18,'#e9e8e5','最简单，也最利落。'),
+    set('水手','海军蓝 象牙','thin',12,'#e6e8ec','细条纹，像海魂衫。'),
+    set('灰里一点红','珍珠灰 樱桃红','ends',12,'#eaeaea','一身素，两头亮一下。'),
+    set('橄榄蜜桃','焦橄榄 蜜桃','thin',22,'#ebe9e2','一沉一甜，很耐看。'),
+    set('紫藤','森林绿 丁香','even',18,'#e7eae8','深绿架子上开着淡紫的花。'),
+    set('酒红玫瑰','勃艮第 玫瑰粉','even',18,'#f0e7e7','深红配粉，甜得有分寸。'),
+    set('葡萄番茄','葡萄紫 番茄红','ends',14,'#eae6ec','最大胆的一对。'),
+    set('夜里的紫红','墨黑 紫红','ends',12,'#e9e7ea','一身黑里，两头亮一下。')],
+  many:[
+    set('驼色大衣','骆驼 象牙 墨黑','thin',20,'#ebe6dd','骆驼、象牙、墨黑，十年不过时。'),
+    set('水花','水花蓝 象牙 可可','even',18,'#e8efee','2027 年的年度色，用可可压住。'),
+    set('拿铁','可可 太妃 骆驼 燕麦 象牙','block',20,'#ece6df','从浓到淡，一段一段变浅。'),
+    set('旧玫瑰','桃花心木 毛地黄粉 象牙','even',18,'#efe7e5','桃花心木配毛地黄粉，今年秀场的颜色。'),
+    set('日落','葡萄紫 紫红 番茄红 蜜桃 黄油','block',20,'#f0e8e4','太阳落下去的那几分钟。'),
+    set('黑白灰','炭灰 珍珠灰 墨黑','even',20,'#e9e9e8','最冷静，也最百搭。'),
+    set('七十年代','太妃 芥末 焦橄榄 象牙','even',14,'#ece7dc','栗棕、芥末、橄榄，复古的暖。'),
+    set('北海','海军蓝 深海 冰蓝 象牙','block',20,'#e7ebee','海水由深到浅。'),
+    set('冰川','冰蓝 象牙 雾灰','even',18,'#eaeff3','冰蓝、奶白、雾灰，干净显白。'),
+    set('糖果','水花蓝 丁香 玫瑰粉 黄油 象牙','mix',10,'#efecee','五颗糖，宽宽窄窄。'),
+    set('海军学院','海军蓝 骆驼 象牙','ends',14,'#e6e8ec','海军蓝配骆驼，有书卷气。'),
+    set('花园','森林绿 海王星绿 玫瑰粉 毛地黄粉 象牙','mix',12,'#e9ece8','叶子多，花少。'),
+    set('陶土','陶土 象牙 香料棕','even',20,'#f0e8e3','暖暖的，像刚出窑的陶。'),
+    set('深海','深海 海王星绿 象牙','thin',20,'#e5eaec','深海里游过一道海王星绿。'),
+    set('鼠尾草','鼠尾草 燕麦 苔绿','thin',20,'#ebeee7','安静，像清晨的院子。'),
+    set('丁香摩卡','丁香 太妃 象牙','even',18,'#edeaf0','淡紫配摩卡，温柔不腻。')]
+};
+/* what goes with a main colour, best first */
+const PAIR={象牙:'骆驼 墨黑|勃艮第|冰蓝 雾灰|森林绿 骆驼',燕麦:'可可 骆驼|鼠尾草 苔绿|毛地黄粉',骆驼:'象牙 墨黑|海军蓝 象牙|冰蓝|勃艮第 象牙',太妃:'丁香 象牙|芥末 焦橄榄 象牙|冰蓝',可可:'冰蓝|电光蓝|玫瑰粉|黄油 象牙',桃花心木:'毛地黄粉 象牙|骆驼 象牙|冰蓝',勃艮第:'黄油|玫瑰粉|水花蓝|骆驼 象牙',樱桃红:'象牙|珍珠灰|海军蓝 象牙|玫瑰粉',番茄红:'葡萄紫|蜜桃 象牙|冰蓝|墨黑 象牙',陶土:'象牙 香料棕|深海|鼠尾草 象牙',蜜桃:'焦橄榄|可可|冰蓝 象牙',黄油:'勃艮第|炭灰|鼠尾草|可可 象牙',芥末:'海军蓝|太妃 象牙|葡萄紫|珍珠灰 炭灰',焦橄榄:'蜜桃|燕麦 骆驼|毛地黄粉|黄油',鼠尾草:'燕麦 苔绿|毛地黄粉|陶土 象牙',森林绿:'丁香|骆驼 象牙|玫瑰粉|黄油',海王星绿:'深海 象牙|可可|紫红',水花蓝:'象牙 可可|勃艮第|珍珠灰 炭灰|丁香 象牙',冰蓝:'象牙 雾灰|可可|樱桃红|骆驼',电光蓝:'可可|象牙 墨黑|珍珠灰|蜜桃',深海:'海王星绿 象牙|陶土|冰蓝 象牙',海军蓝:'骆驼 象牙|象牙|樱桃红 象牙|芥末',丁香:'太妃 象牙|森林绿|炭灰|黄油 象牙',葡萄紫:'番茄红|丁香 象牙|芥末|紫红 蜜桃',紫红:'墨黑|玫瑰粉|骆驼|葡萄紫 蜜桃',毛地黄粉:'桃花心木 象牙|焦橄榄|炭灰 珍珠灰',玫瑰粉:'勃艮第|可可|森林绿|珍珠灰 炭灰',珍珠灰:'炭灰 墨黑|樱桃红|黄油|丁香 炭灰',炭灰:'珍珠灰 墨黑|黄油|毛地黄粉 珍珠灰|冰蓝 象牙',墨黑:'象牙|紫红|骆驼 象牙|电光蓝 珍珠灰',雾灰:'冰蓝 象牙|勃艮第|黄油',苔绿:'鼠尾草 燕麦|玫瑰粉|骆驼',香料棕:'陶土 象牙|冰蓝|燕麦',太阳黄:'炭灰 珍珠灰|海军蓝 象牙|可可'};
+const like=c=>{const a=rgb(c);return YARN.reduce((b,y)=>{const q=rgb(y[1]),d=(a[0]-q[0])**2*.3+(a[1]-q[1])**2*.59+(a[2]-q[2])**2*.11;return d<b[0]?[d,y[0]]:b},[1e9,''])[1]};
+const pairs=c=>PAIR[like(c)].split('|').map(x=>x.split(' ').map(C));
+const SIZE=[['大人',20,160],['大人，长一点',25,185],['孩子',14,110],['围脖，接成圈',25,62],['披肩',50,180]];
+const THICK=[['细线，3 毫米针',26,34],['中粗，4 毫米针',22,28],['粗线，6 毫米针',16,21],['特粗，10 毫米针',10,13]];
+const EASE={garter:[.96,1.5],rib1:[1.1,1.03],rib2:[1.18,1.03],rib3:[1.13,1.03],brioche:[.82,1.6],seed:[.96,1.28],moss2:[1,1.15],check:[1,1.1],twill:[1.13,1.03],cable:[1.22,1.06],mesh:[.86,.93],stock:[1,1]};
+const STYLE=[['一样宽','even'],['一宽几窄','thin'],['只在两头','ends'],['一段一段','block'],['宽窄随意','mix']];
+const near=(s,m,lo=m)=>Math.max(lo,Math.round(s/m)*m), ONE=()=>true, SEE=['照着织','下针织下针，上针织上针'];
+const fill=a=>Array.from({length:16},(_,i)=>a[i%a.length]);
+/* k: how the stitch looks from the front. 1 knit, 0 purl, 2 a hole. per: rows in one repeat. */
+const PAT={
+  garter:{n:'起伏针',d:'每一行都织下针。最省心，两面一样，边不卷。',fit:s=>s,ok:ONE,how:()=>['全部下针','从头织到尾'],k:r=>r%2},
+  rib1:{n:'单罗纹',d:'每一行都是一下一上。有弹性，两面一样。',fit:s=>near(s,2),ok:s=>s%2==0,how:()=>['下1 上1','重复到头'],k:(r,c)=>+(c%2==0)},
+  rib2:{n:'双罗纹',d:'每一行都是两下两上。厚实，有弹性，两面一样。',fit:s=>near(s,4),ok:s=>s%4==0,how:()=>['下2 上2','重复到头'],k:(r,c)=>+(c%4<2)},
+  cable:{n:'麻花',d:'六针一股，八行扭一次，要一根麻花针。两边各留三针下针，边不卷。',per:8,fit:s=>near(s,8,16),ok:s=>s%8==0&&s>=16,how:r=>{const q=(r-1)%8+1;return q==7?['上2 扭6','前3针放前面，先织后3针']:q%2?['上2 下6','末尾上2，两边各3针下针']:['下2 上6','末尾下2，两边各3针下针']},
+    k:(r,c,s)=>c<3||c>=s.st-3?r%2:+((c-3)%8>1)},
+  brioche:{n:'元宝针',d:'又厚又软，最暖和，也最费线。头一行打底，后面每一行都一样。量的时候，看见一个 V 算两行。',fit:s=>near(s,2),ok:s=>s%2==0,how:r=>r==1?['下1 挂线挑1','打底，重复到头']:['并1 挂线挑1','挑过的针连着线一起织'],k:(r,c)=>+(c%2==0),tok:r=>fill([r==1?'k':'t','s'])},
+  check:{n:'棋盘格',d:'四针四行一个小方块。八行一组，两面一样。',per:8,fit:s=>near(s,8),ok:s=>s%8==0,how:r=>[(r-1)%8<4?'下4 上4':'上4 下4','重复到头'],k:(r,c)=>+((c%8<4)==((r-1)%8<4))},
+  twill:{n:'斜罗纹',d:'罗纹一格一格往旁边斜。八行一组，双数行照着织就行。',per:8,fit:s=>near(s,4),ok:s=>s%4==0,how:r=>r%2?[['下2 上2','上1 下2 上1','上2 下2','下1 上2 下1'][((r-1)%8)/2],'重复到头']:SEE,k:(r,c)=>+(((c-Math.floor((r-1)%8/2))%4+4)%4<2)},
+  seed:{n:'桂花针',d:'每一行都是一下一上。小颗粒，平整，两面一样。',fit:s=>s%2?s:s+1,ok:s=>s%2==1,how:()=>['下1 上1','重复到头，最后一针下针'],k:(r,c)=>(r+c)%2},
+  moss2:{n:'双桂花针',d:'颗粒比桂花针大一点。四行一组，两行换一次。',per:4,fit:s=>near(s,2),ok:s=>s%2==0,how:r=>[(r-1)%4<2?'下1 上1':'上1 下1','重复到头'],k:(r,c)=>+((c%2==0)==((r-1)%4<2))},
+  rib3:{n:'宽罗纹',d:'每一行都是三下三上。竖条宽，看着利落。',fit:s=>near(s,6),ok:s=>s%6==0,how:()=>['下3 上3','重复到头'],k:(r,c)=>+(c%6<3)},
+  mesh:{n:'网眼',d:'一排排小洞，轻薄，春秋戴。每一行都一样。',fit:s=>near(s,2),ok:s=>s%2==0,how:()=>['空加1 并1','重复，头尾各1针下针'],k:(r,c,s)=>c==0||c==s.st-1?1:(c+r)%2?2:1,tok:()=>['k',...fill(['o','t'])]},
+  stock:{n:'平针',d:'一行下针一行上针。边会往里卷，做围巾最好另加边。',fit:s=>s,ok:ONE,how:r=>r%2?['全部下针','这是正面']:['全部上针','这是反面'],k:()=>1}
+};
+const OFF={rib1:SEE,rib2:SEE,rib3:SEE,seed:['反着织','下针织上针，上针织下针']}, LIKE=['照前面织','针数对不上这个花样'];
+
+/* ===== colour: the whole page takes its colours from the yarn ===== */
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+function mix(a,b,p){const x=rgb(a),y=rgb(b);return '#'+x.map((v,i)=>Math.round(v*(1-p)+y[i]*p).toString(16).padStart(2,'0')).join('')}
+const lum=h=>{const [r,g,b]=rgb(h);return r*.3+g*.59+b*.11};
+const night=()=>matchMedia('(prefers-color-scheme:dark)').matches;
+let UI={};
+function dress(c,bg){
+  const n=night(),g=bg||mix(c,'#edebe7',lum(c)>200?.72:.88);
+  UI=n?{ground:mix(c,'#0d0e0f',.92),panel:mix(c,'#17191a',.89),tint:mix(c,'#26292b',.8),ink:mix(c,'#fbf9f5',.93),soft:mix(c,'#aeb1b1',.88)}
+      :{ground:g,panel:mix(g,'#ffffff',.80),tint:mix(g,c,lum(c)>200?.5:.13),ink:mix(c,'#232426',.88),soft:mix(c,'#62656a',.86)};
+  UI.yarn=c;for(const k in UI)document.documentElement.style.setProperty('--'+k,UI[k]);
+  document.querySelector('meta[name=theme-color]').content=UI.ground}
+const TONE={};
+function tones(c){if(TONE[c])return TONE[c];const L=lum(c),d=L<95,p=L>200;return TONE[c]={gap:mix(c,'#0c1012',d?.55:p?.3:.42),a:mix(c,'#ffffff',d?.1:.02),b:mix(c,'#0c1012',d?.12:p?.08:.14),hi:mix(c,'#ffffff',d?.22:.2)}}
+const yarnName=c=>(YARN.find(y=>y[1]===c)||['另一种线'])[0];
+const MIX={};
+function mixed(s){const k=s.cs.join()+s.stripe;if(!MIX[k]){const a=[];let i=0,last=0;while(a.length<4000){const h=hash(i++,s.cs.length*7+3),w=2*(1+h%Math.max(2,Math.round(s.stripe/2)));let c=(h>>>8)%(s.cs.length+1);if(c===s.cs.length)c=0;if(c===last&&a.length)c=(c+1)%s.cs.length;last=c;for(let j=0;j<w;j++)a.push(s.cs[c])}MIX[k]=a}return MIX[k]}
+function colourOf(s,r){
+  const cs=s.cs,m=cs.length,n=s.stripe;if(m<2||!n)return cs[0];
+  if(s.style==='thin'){const t=Math.max(2,Math.round(n/8)*2),q=(r-1)%(n+t*(2*m-3));if(q<n)return cs[0];const j=Math.floor((q-n)/t);return j%2?cs[0]:cs[1+j/2]}
+  if(s.style==='ends'){const B=m===2?[0,1,0,1]:cs.slice(1).flatMap((_,i)=>[0,i+1]),e=s.target?Math.min(r,s.target-r+1):r,j=Math.floor((e-1)/n);return cs[e<1||j>=B.length?0:B[j]]}
+  if(s.style==='block'){const w=Math.max(2,2*Math.round((s.target||n*4*m)/m/2));return cs[Math.min(m-1,Math.floor((r-1)/w))]}
+  if(s.style==='mix')return mixed(s)[(r-1)%4000];
+  return cs[Math.floor((r-1)/n)%m]}
+
+/* ===== drawing: stitches, cloth, needle, ball ===== */
+const DPR=()=>Math.min(3,window.devicePixelRatio||1);
+function fit(cv){const d=DPR(),b=cv.getBoundingClientRect(),W=Math.round(b.width*d),H=Math.round(b.height*d);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}const g=cv.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,b.width,b.height);return[g,b.width,b.height]}
+function sheet(w,h){const c=document.createElement('canvas'),d=DPR();c.width=Math.max(1,Math.ceil(w*d));c.height=Math.max(1,Math.ceil(h*d));const g=c.getContext('2d');g.scale(d,d);return[c,g]}
+const hash=(r,c)=>{let n=Math.imul(r*73856093^c*19349663,2654435761);n^=n>>>15;n=Math.imul(n,2246822519);return(n^n>>>13)>>>0};
+const SP=new Map();
+function sprite(kind,col,v,w,h){
+  const key=kind+col+v+'|'+w.toFixed(2)+'|'+h.toFixed(2)+DPR();let s=SP.get(key);if(s)return s;
+  const [cv,g]=sheet(w*1.5,h*2.2);g.translate(w*.25,h*.5);const t=tones(col),q=(v-1.5)*.03,tint=(c)=>q<0?mix(c,'#0c1012',-q):mix(c,'#ffffff',q);
+  if(kind==='k'){
+    for(const side of [1,-1]){g.save();if(side<0){g.translate(w,0);g.scale(-1,1)}
+      g.beginPath();g.moveTo(w*.505,h*1.3);g.bezierCurveTo(w*.3,h*1.22,w*.03,h*.74,w*.02,h*.12);g.bezierCurveTo(w*.02,-h*.16,w*.22,-h*.24,w*.33,h*.02);g.bezierCurveTo(w*.42,h*.26,w*.52,h*.66,w*.505,h*1.3);g.closePath();
+      g.fillStyle=tint(side>0?t.a:t.b);g.fill();g.save();g.clip();
+      g.strokeStyle=t.gap;g.globalAlpha=.3;g.lineWidth=Math.max(.35,w*.055);
+      for(let i=-1;i<7;i++){const y=h*(-.35+i*.29);g.beginPath();g.moveTo(-w*.1,y+h*.3);g.quadraticCurveTo(w*.2,y+h*.2,w*.56,y-h*.12);g.stroke()}
+      g.globalAlpha=side>0?.34:.14;g.strokeStyle='#fff';g.lineWidth=w*.1;g.beginPath();g.moveTo(w*.34,h*.98);g.bezierCurveTo(w*.17,h*.74,w*.1,h*.4,w*.13,h*.06);g.stroke();
+      g.restore();g.globalAlpha=.5;g.strokeStyle=t.gap;g.lineWidth=Math.max(.3,w*.05);g.stroke();g.restore()}
+  }else{
+    const arc=(dy,lw,c,al=1)=>{g.globalAlpha=al;g.strokeStyle=c;g.lineWidth=lw;g.lineCap='round';g.beginPath();g.moveTo(-w*.02,h*(.68+dy));g.bezierCurveTo(w*.16,h*(.1+dy),w*.84,h*(.1+dy),w*1.02,h*(.68+dy));g.stroke()};
+    arc(.24,h*.56,t.gap,.9);arc(.13,h*.56,tint(t.b));arc(0,h*.5,tint(t.hi));
+    g.setLineDash([w*.07,w*.11]);arc(0,h*.46,t.gap,.2);g.setLineDash([]);arc(-.13,h*.1,'#ffffff',.3);g.globalAlpha=1}
+  if(SP.size>1500)SP.clear();SP.set(key,cv);return cv}
+function put(g,kind,col,r,c,x,y,w,h){const n=hash(r,c);g.drawImage(sprite(kind,col,n&3,w,h),x-w*.25+((n>>3&7)-3.5)*w*.009,y-h*.5+((n>>6&7)-3.5)*h*.014,w*1.5,h*2.2)}
+function knitRow(g,s,r,x,y,cw,ch){
+  const col=colourOf(s,r),t=tones(col),p=s.pat==='cable'&&!PAT.cable.ok(s.st)?PAT.stock:PAT[s.pat],q=r-(s.from||1)+1,k=q<1?a=>a%2:p.k,rr=q<1?r:q,n=s.st;
+  g.fillStyle=t.gap;g.fillRect(x+cw*.3,y-ch*.1,cw*(n-.6),ch*1.2);
+  if(s.pat==='brioche'&&q>0){for(let c=1;c<n;c+=2)put(g,'p',col,r,c,x+c*cw,y,cw,ch);for(let c=0;c<n;c+=2)put(g,'k',col,r,c,x+(c-.22)*cw,y,cw*1.44,ch);return}
+  const twist=p===PAT.cable&&q>0;
+  for(let c=0;c<n;c++){const f=k(rr,n-1-c,s);
+    if(f===2){g.save();g.globalCompositeOperation='destination-out';g.beginPath();g.ellipse(x+(c+.5)*cw,y+ch*.5,cw*.42,ch*.5,0,0,TAU);g.fill();g.restore()}
+    else if(!twist||c<3||c>=n-3||!f)put(g,f?'k':'p',col,r,c,x+c*cw,y,cw,ch)}
+  if(!twist)return;
+  /* two strands of three change places around row 7 of 8; the one from the right passes in front */
+  let u=((rr-7)%8+8)%8;if(u>4)u-=8;const z=Math.min(1,Math.abs(u)/3.2),off=3*(.5-.5*z*z*(3-2*z)),front=u<=0?3:0;
+  for(let b=5;b+6<=n-3;b+=8){for(let m=0;m<6;m++)put(g,'p',col,r,b+m,x+(b+m)*cw,y,cw,ch);
+    for(const lead of [3-front,front]){const X=x+(b+lead+(lead?-off:off))*cw,e=lead===front&&z<1?cw*.3:0;g.fillStyle=t.gap;g.fillRect(X-e,y-ch*.05,cw*3+2*e,ch*1.1);for(let m=0;m<3;m++)put(g,'k',col,r,b+lead+m,X+m*cw,y,cw,ch)}}
+}
+/* a piece of cloth: rows from `top` down, newest first */
+const CL=new Map();
+function cloth(s,top,rows,cw,ch,edge=true,fringe=false){
+  const key=JSON.stringify([s.pat,s.cs,s.style,s.stripe,s.st,s.from,s.target,top,rows,edge,fringe])+cw.toFixed(3)+ch.toFixed(3)+DPR();let o=CL.get(key);if(o)return o;
+  const n=Math.max(0,Math.min(rows,top)),pad=8,tail=edge&&top<=rows?(fringe?46:8):0,w=cw*s.st,[cv,g]=sheet(w+2*pad,n*ch+pad*2+tail);
+  if(n&&tail){const y=pad+n*ch,c=colourOf(s,1),t=tones(c);
+    if(fringe){g.lineCap='round';for(let i=0;i<s.st;i+=Math.max(1,Math.round(5.4/cw)*1||1)){const X=pad+(i+.5)*cw;for(let j=0;j<3;j++){const h=hash(i,j),dx=((h&15)-7.5)*.22,L=30+(h>>4&7);g.strokeStyle=j?t.a:t.b;g.lineWidth=Math.max(1,Math.min(2.4,cw*.3));g.beginPath();g.moveTo(X,y);g.quadraticCurveTo(X+dx*.3+(j-1)*1.2,y+L*.5,X+dx+(j-1)*1.7,y+L);g.stroke()}}}
+    for(let c2=0;c2<s.st;c2++)put(g,'p',c,0,c2,pad+c2*cw,y-ch*.3,cw,Math.max(ch,3))}
+  for(let i=n-1;i>=0;i--)knitRow(g,s,top-i,pad,pad+i*ch,cw,ch);
+  /* light falling on soft folds */
+  g.globalCompositeOperation='source-atop';const f=g.createLinearGradient(pad,0,pad+w,0);
+  for(const [a,b,al] of [[0,'0,0,0',.26],[.05,'0,0,0',.05],[.17,'255,255,255',.1],[.34,'0,0,0',.08],[.52,'255,255,255',.09],[.7,'0,0,0',.07],[.86,'255,255,255',.08],[.95,'0,0,0',.06],[1,'0,0,0',.28]])f.addColorStop(a,`rgba(${b},${al})`);
+  g.fillStyle=f;g.fillRect(0,0,w+2*pad,n*ch+pad*2+tail);
+  o={cv,pad,w:w+2*pad,h:n*ch+pad*2+tail,n};if(CL.size>14)CL.delete(CL.keys().next().value);CL.set(key,o);return o}
+function lay(g,o,x,y,p=1){g.save();g.shadowColor='rgba(20,12,14,.22)';g.shadowBlur=18*DPR();g.shadowOffsetY=7*DPR();g.drawImage(o.cv,x-o.pad,y-o.pad,o.w,o.h);g.restore()}
+function cell(s,W,edge=30,max=20){const cw=Math.min(max,(W-edge*2)/s.st);return[cw,cw*Math.min(1,Math.max(.5,(s.gs||22)/(s.gr||28)))]}
+function needle(g,W,y,s,x,cw,col){
+  const h=11;g.save();g.shadowColor='rgba(20,12,14,.2)';g.shadowBlur=9*DPR();g.shadowOffsetY=4*DPR();
+  g.beginPath();g.moveTo(15,y-h/2);g.lineTo(W-46,y-h/2);g.quadraticCurveTo(W-22,y-h/2+.6,W-8,y);g.quadraticCurveTo(W-22,y+h/2-.6,W-46,y+h/2);g.lineTo(15,y+h/2);g.closePath();g.fillStyle='#d6b685';g.fill();g.restore();
+  g.save();g.clip();g.fillStyle='#b98f58';g.fillRect(0,y+h*.16,W,h);g.fillStyle='#d6b685';g.globalAlpha=.55;g.fillRect(0,y+h*.1,W,h*.16);g.globalAlpha=1;g.fillStyle='#f0dcb6';g.fillRect(0,y-h*.32,W,h*.15);
+  g.strokeStyle='#a27a45';g.globalAlpha=.22;g.lineWidth=.7;for(let i=0;i<9;i++){const X=(hash(i,3)%1000)/1000*W;g.beginPath();g.moveTo(X,y-h*.05+(i%3)*1.6);g.lineTo(X+40+i*7,y-h*.02+(i%3)*1.6);g.stroke()}g.restore();
+  g.save();g.beginPath();g.arc(15,y,9.5,0,TAU);g.fillStyle='#c39c64';g.fill();g.clip();g.fillStyle='#a97f48';g.beginPath();g.arc(18,y+5,9.5,0,TAU);g.fill();g.fillStyle='#e8d0a4';g.beginPath();g.arc(11.5,y-3.8,2.6,0,TAU);g.fill();g.restore();
+  const t=tones(col),lw=Math.max(1.5,cw*.46);g.lineCap='round';
+  for(let c=0;c<s.st;c++){const X=x+(c+.5)*cw+((hash(c,7)&7)-3.5)*.05;for(const [w,cl] of [[lw+1.1,t.gap],[lw,t.a],[lw*.3,t.hi]]){g.strokeStyle=cl;g.lineWidth=w;g.beginPath();g.moveTo(X-cw*.16,y+h/2+5);g.bezierCurveTo(X-cw*.34,y+1,X-cw*.22,y-h/2-3.4,X+cw*.14,y-h/2-2.4);g.stroke()}}
+}
+/* a real ball: bands of yarn wound round a sphere */
+const WIND=[[.15,.95,.3],[.9,.2,.4],[-.55,.55,.62],[.12,-.35,.93],[.72,-.62,.34],[-.35,-.8,.5],[.52,.48,.7],[-.82,.08,.55],[.3,.75,-.6]].map(v=>{const l=Math.hypot(...v);return v.map(a=>a/l)});
+function spun(v,a){const c=Math.cos(a),s=Math.sin(a),c2=Math.cos(a*.31),s2=Math.sin(a*.31),y=v[1]*c-v[2]*s,z=v[1]*s+v[2]*c;return[v[0]*c2-y*s2,v[0]*s2+y*c2,z]}
+function ball(g,cx,cy,R,col,a=0,n=WIND.length,shadow=true){
+  const t=tones(col),lw=R*.125,step=.118;
+  if(shadow){const s=g.createRadialGradient(cx,cy+R*.98,R*.1,cx,cy+R*.98,R*1.05);s.addColorStop(0,'rgba(20,12,14,.3)');s.addColorStop(1,'rgba(20,12,14,0)');g.save();g.translate(0,(cy+R*.98)*.8);g.scale(1,.2);g.fillStyle=s;g.fillRect(cx-R*1.3,cy-R*.4,R*2.6,R*2.8);g.restore()}
+  g.save();g.beginPath();g.arc(cx,cy,R,0,TAU);g.fillStyle=t.gap;g.fill();g.lineCap='round';g.lineJoin='round';
+  for(let b=0;b<n;b++){const N=spun(WIND[b],a),m=Math.abs(N[2])<.9?[0,0,1]:[1,0,0];let U=[N[1]*m[2]-N[2]*m[1],N[2]*m[0]-N[0]*m[2],N[0]*m[1]-N[1]*m[0]];const l=Math.hypot(...U);U=U.map(q=>q/l);const V=[N[1]*U[2]-N[2]*U[1],N[2]*U[0]-N[0]*U[2],N[0]*U[1]-N[1]*U[0]];
+    for(let k=-4;k<=4;k++){const d=k*step,rr=Math.sqrt(1-d*d),P=new Path2D();let on=false;
+      for(let i=0;i<=44;i++){const th=i/44*TAU,c=Math.cos(th)*rr,s=Math.sin(th)*rr,z=d*N[2]+c*U[2]+s*V[2];if(z<.02){on=false;continue}const X=cx+(d*N[0]+c*U[0]+s*V[0])*(R-lw*.42),Y=cy+(d*N[1]+c*U[1]+s*V[1])*(R-lw*.42);on?P.lineTo(X,Y):P.moveTo(X,Y);on=true}
+      g.globalAlpha=1;g.strokeStyle=t.gap;g.lineWidth=lw*1.16;g.stroke(P);g.strokeStyle=(k+b)%3?t.a:t.hi;g.lineWidth=lw*.9;g.stroke(P);
+      if(R>16){g.globalAlpha=.26;g.strokeStyle=t.gap;g.lineWidth=lw*.8;g.lineCap='butt';g.setLineDash([lw*.16,lw*.36]);g.stroke(P);g.setLineDash([]);g.lineCap='round'}}}
+  g.globalAlpha=1;g.beginPath();g.arc(cx,cy,R+.6,0,TAU);g.clip();
+  const h=g.createRadialGradient(cx-R*.38,cy-R*.45,R*.05,cx-R*.2,cy-R*.25,R*1.35);h.addColorStop(0,'rgba(255,255,255,.3)');h.addColorStop(.35,'rgba(255,255,255,.05)');h.addColorStop(.62,'rgba(0,0,0,.06)');h.addColorStop(1,'rgba(0,0,0,.42)');g.fillStyle=h;g.fillRect(cx-R-1,cy-R-1,2*R+2,2*R+2);g.restore()}
+const BI={};function ballPic(col,size){const k=col+size+DPR();if(!BI[k]){const [cv,g]=sheet(size,size);ball(g,size/2,size/2,size/2-1,col,.6,9,false);BI[k]=cv}const c=document.createElement('canvas');c.width=BI[k].width;c.height=BI[k].height;c.getContext('2d').drawImage(BI[k],0,0);return c}
+function thread(g,pts,lw,col){const t=tones(col),P=new Path2D();P.moveTo(...pts[0]);for(let i=1;i<pts.length;i+=3)P.bezierCurveTo(...pts[i],...pts[i+1],...pts[i+2]);g.lineCap='round';g.strokeStyle=t.gap;g.lineWidth=lw+.9;g.stroke(P);g.strokeStyle=t.a;g.lineWidth=lw;g.stroke(P);g.save();g.globalAlpha=.35;g.strokeStyle=t.gap;g.lineWidth=lw*.8;g.lineCap='butt';g.setLineDash([lw*.3,lw*.55]);g.stroke(P);g.restore()}
+function tag(g,x,y,a,b,col){ /* the little woven label */
+  g.save();g.font='600 13px Song,serif';const w=Math.max(58,g.measureText(a).width+30,b?g.measureText(b).width*.85+30:0),h=b?42:28;g.translate(x-w,y-h);g.shadowColor='rgba(20,12,14,.3)';g.shadowBlur=5*DPR();g.shadowOffsetY=2*DPR();g.fillStyle='#f3efe6';g.beginPath();g.roundRect(0,0,w,h,1.5);g.fill();g.shadowColor='transparent';
+  g.fillStyle='rgba(90,75,60,.07)';for(let i=1;i<h;i+=2)g.fillRect(0,i,w,.8);g.strokeStyle=tones(col).a;g.lineWidth=1.5;g.lineCap='round';for(const X of [4.5,w-4.5])for(let i=0;i<(b?4:3);i++){const Y=5+i*((h-10)/(b?3:2));g.beginPath();g.moveTo(X-2.6,Y);g.lineTo(X+2.6,Y);g.stroke()}
+  g.fillStyle='#3b2f2a';g.textAlign='center';g.textBaseline='middle';g.fillText(a,w/2,b?h*.34:h/2+.5);if(b){g.font='600 11px Song,serif';g.fillText(b,w/2,h*.7)}g.restore()}
+
+/* ===== state ===== */
+let S=load(),mode='new',tab='pat',slot=0,thick=1,asking=null,cancel=null,raf=0,spin=0,lock=null;
+const FIRST=LOOKS.best[0];let kind='best',nth=-1;
+let D={pat:'rib2',cs:[...FIRST.cs],style:FIRST.style,stripe:FIRST.stripe,bg:FIRST.bg,w:20,l:160,gs:27,gr:30,st:44,done:0,target:0,from:1,name:''};
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&!s.cs)s.cs=[s.c1,s.c2,s.c3].filter(Boolean);if(s&&s.name==='我的围巾')s.name='';return s}catch(e){return null}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+function tween(ms,f,end){cancelAnimationFrame(raf);if(calm()){f(1);end&&end();return}const t0=performance.now();(function go(t){const p=Math.min(1,Math.max(0,(t-t0)/ms));f(p);p<1?raf=requestAnimationFrame(go):end&&end()})(t0)}
+const ease=p=>1-(1-p)**3;
+function show(id){cancelAnimationFrame(raf);for(const s of ['cover','studio','knit','fin'])$(s).hidden=s!==id;
+  if(id==='cover')home();if(id==='studio'){dress(D.cs[0],D.bg);tabs();pane();look(true)}if(id==='knit'){dress(S.cs[0],S.bg);paint();stayOn()}if(id==='fin'){dress(S.cs[0],S.bg);finish()}}
+
+/* ===== cover and finish ===== */
+function hang(cv,s,W0,opt={}){const [g,W,H]=fit(cv);if(!W||!H)return;const y=opt.needle===false?-6:44+(opt.top||0);let [cw,ch]=cell(s,W,W0);const rows=Math.ceil((H-y)/ch)+1;
+  const n=opt.end?Math.max(4,Math.floor((H-y-(opt.lift||0)-(opt.fringe?58:26))/ch)):rows+3,o=cloth({...s},n,rows+2,cw,ch,true,opt.fringe),x=(W-cw*s.st)/2;
+  g.save();if(opt.p<1){g.beginPath();g.rect(0,0,W,y+12+(H-y)*ease(opt.p));g.clip()}lay(g,o,x,y+12);g.restore();
+  if(opt.needle!==false)needle(g,W,y,s,x,cw,colourOf(s,n));
+  if(opt.tag){g.save();if(opt.p<1)g.globalAlpha=Math.max(0,opt.p*3-2);tag(g,x+cw*s.st-14,opt.end?y+12+n*ch-14:H-(opt.low||26),opt.tag[0],opt.tag[1],s.cs[0]);g.restore()}}
+function cover(p=1){const mine=S&&S.st,s=mine?{...S,done:0}:{pat:'cable',cs:FIRST.cs,style:'thin',stripe:26,st:40,gs:27,gr:31};hang($('c0'),s,26,{tag:[mine&&S.name||'手织'],low:62,p})}
+function home(){const mine=S&&S.st;$('where').textContent=mine?S.done?`织到第 ${S.done} 行了`:'刚起好针':'手上有织了一半的';document.querySelector(`[data-mode=${mine?'on':'new'}]`).classList.add('main');document.querySelector(`[data-mode=${mine?'new':'on'}]`).classList.remove('main');mine?dress(S.cs[0],S.bg):dress(FIRST.cs[0],FIRST.bg);cover()}
+function finish(){const s={...S,done:0};$('story').textContent=story();tween(900,p=>hang($('c3'),s,34,{needle:false,end:true,fringe:true,lift:44,p,tag:[S.name||'手织',new Date().toLocaleDateString('zh-CN',{year:'numeric',month:'long',day:'numeric'})]}))}
+function story(){const h=S.total?`，前后织了${span(S.total)}`:'';const a=S.born?new Date(S.born):null,b=new Date();const day=d=>`${d.getMonth()+1} 月 ${d.getDate()} 日`;return `${PAT[S.pat].n}，${S.st} 针，${S.done} 行${h}。${a&&a.toDateString()!==b.toDateString()?`从 ${day(a)}织到 ${day(b)}。`:''}`}
+
+/* ===== studio ===== */
+function plan(){const p=PAT[D.pat],stripe=D.cs.length>1?Math.max(2,Math.round(D.stripe/2)*2):0,o={pat:D.pat,cs:[...D.cs],style:D.style,stripe,bg:D.bg||'',name:D.name,gs:D.gs,gr:D.gr};
+  if(mode==='new')return{...o,from:1,st:Math.max(4,p.fit(Math.round(D.w*D.gs/10))),target:Math.round(D.l*D.gr/10),done:0};
+  return{...o,from:p.per||D.pat==='brioche'?D.from:1,st:D.st,done:D.done,target:D.target}}
+function look(play){const real=plan(),s=real.style==='block'?{...real,target:0,stripe:3,cs:real.cs}:real,f=p=>{const cv=$('c1'),b=cv.getBoundingClientRect(),[cw,ch]=cell(s,b.width,34);
+    const need=!s.stripe?0:s.style==='ends'?s.stripe*(s.cs.length>2?s.cs.length*2-1.7:3.3):s.style==='thin'?s.stripe*1.7:s.style==='mix'?s.stripe*4:s.stripe*(s.cs.length-.1),z=need?Math.min(1,Math.max(.4,(b.height-92)/(need*ch))):1;
+    hang(cv,s,(b.width-cw*z*s.st)/2,{end:true,fringe:true,top:-16,lift:14,p,tag:z>.6?['手织']:null})};
+  play?tween(620,f):f(1);const a=real;
+  if(mode==='new'){$('ans').textContent=`起 ${a.st} 针，织 ${a.target} 行`;$('ans2').textContent=`宽 ${Math.round(a.st/a.gs*10)} 厘米，长 ${Math.round(a.target/a.gr*10)} 厘米`}
+  else{$('ans').textContent=`第 ${a.done+1} 行接着织`;$('ans2').textContent=a.target?`还差 ${Math.max(0,a.target-a.done)} 行`:`${PAT[a.pat].n}，${a.st} 针`}}
+const TABS={new:[['look','配色'],['pat','花样'],['str','条纹'],['size','大小'],['thick','粗细']],on:[['now','进度'],['look','配色'],['pat','花样'],['str','条纹']]};
+function tabs(){const el=$('tabs');el.innerHTML='';for(const [k,n] of TABS[mode]){const b=document.createElement('button');b.textContent=n;b.setAttribute('role','tab');b.setAttribute('aria-selected',tab===k);b.onclick=()=>{tab=k;tabs();pane()};el.append(b)}}
+function gauge(){if(thick==null||mode!=='new')return;const [a,b]=EASE[D.pat];D.gs=Math.round(THICK[thick][1]*a);D.gr=Math.round(THICK[thick][2]*b)}
+function make(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;if(t==='button')e.type='button';return e}
+function chips(items,on,pick){const row=make('div','scroll');for(const [n,k] of items){const b=make('button','chip',n);b.setAttribute('aria-pressed',on(k));b.onclick=()=>{pick(k);keep(()=>pane());look(true)};row.append(b)}return row}
+function step(label,key,unit,by,lo,hi,after){const d=make('div','step');d.append(make('span','',label));const say=()=>D[key]||(key==='target'?'':'0'),v=x=>{D[key]=Math.min(hi,Math.max(lo,x));i.value=say();after&&after();look()};
+  const m=make('button','','−'),q=make('button','','+'),l=make('label'),i=make('input');m.setAttribute('aria-label',label+'减少');q.setAttribute('aria-label',label+'增加');i.inputMode='numeric';i.value=say();i.placeholder=key==='target'?'不定':'';i.setAttribute('aria-label',label);i.style.width=Math.max(2,String(hi).length)*.62+'em';
+  m.onclick=()=>v(D[key]-by);q.onclick=()=>v(D[key]+by);i.oninput=()=>{const n=parseInt(i.value,10);D[key]=isNaN(n)?lo:Math.min(hi,Math.max(lo,n));after&&after();look()};i.onblur=()=>i.value=say();l.append(i,make('small','',unit));d.append(m,l,q);return d}
+let hold=0;function keep(f){const s=document.querySelector('#pane .scroll,#pane .balls');hold=s?s.scrollLeft:0;f();const t=document.querySelector('#pane .scroll,#pane .balls');if(t)t.scrollLeft=hold}
+function pane(){const el=$('pane');el.innerHTML='';
+  if(tab==='look'){
+    const seg=make('div','seg');for(const [k,n] of [['best','推荐'],['one','单色'],['two','双色'],['many','多色'],['own','自己配']]){const b=make('button','',n);b.setAttribute('aria-pressed',kind===k);b.onclick=()=>{kind=k;hold=0;slot=0;pane()};seg.append(b)}el.append(seg);
+    if(kind!=='own'){const row=make('div','scroll'),is=l=>l.cs.join()===D.cs.join();
+      for(const l of LOOKS[kind]){const b=make('button','pat look');b.setAttribute('aria-pressed',is(l));const m=l.cs.length,[cv,g]=sheet(76,76),o=cloth({st:12,pat:'stock',cs:l.cs,style:'even',stripe:Math.ceil(15/m)},15,17,7.2,5.4,false);g.drawImage(o.cv,38-o.w/2,-o.pad-1,o.w,o.h);b.append(cv,document.createTextNode(l.n));
+        b.onclick=()=>{Object.assign(D,{cs:[...l.cs],style:l.style,stripe:l.stripe,bg:l.bg});slot=0;dress(D.cs[0],D.bg);keep(pane);look(true)};row.append(b)}
+      const at=LOOKS[kind].find(is);el.append(row,make('p','note',at?at.d:'喜欢哪套就点哪套，想自己搭就点「自己配」。'));const on=row.querySelector('[aria-pressed=true]');if(on&&!hold)row.scrollLeft=on.offsetLeft-120}
+    else{const sl=make('div','slots'),paint1=c=>{D.cs[slot]=c;if(!slot)nth=-1;D.bg='';if(slot===0)dress(c);keep(pane);look(true)};
+      D.cs.forEach((c,i)=>{const b=make('button','slot');b.setAttribute('aria-pressed',slot===i);b.append(ballPic(c,38));if(slot===i)b.append(document.createTextNode(yarnName(c).replace('另一种线','自己挑的')));b.setAttribute('aria-label',`第 ${i+1} 种颜色，${yarnName(c)}`);b.onclick=()=>{slot=i;keep(pane)};sl.append(b)});
+      if(D.cs.length<5){const b=make('button','slot plus','加一色');b.onclick=()=>{const have=new Set(D.cs),next=YARN.find(y=>!have.has(y[1])&&Math.abs(lum(y[1])-lum(D.cs[0]))>70)||YARN[0];D.cs.push(next[1]);slot=D.cs.length-1;D.bg='';pane();look(true)};sl.append(b)}
+      if(D.cs.length>1){const b=make('button','slot plus','去掉');b.setAttribute('aria-label','去掉这种颜色');b.onclick=()=>{D.cs.splice(slot,1);slot=Math.max(0,slot-1);D.bg='';dress(D.cs[0]);pane();look(true)};sl.append(b)}
+      const g=make('div','balls'),h=make('button','help','帮我配');h.onclick=()=>{const P=pairs(D.cs[0]);nth=(nth+1)%P.length;D.cs=[D.cs[0],...P[nth]];D.style=['thin','even','ends'][nth%3];D.stripe=[20,18,14][nth%3];slot=0;D.bg='';pane();look(true)};g.append(h);
+      const good=slot?new Set(pairs(D.cs[0]).flat()):new Set(),order=slot?[...YARN.filter(y=>good.has(y[1])),...YARN.filter(y=>!good.has(y[1]))]:YARN;
+      if(good.size)g.append(make('span','lab','推荐'));
+      let told=!good.size;for(const [n,c] of order){if(!told&&!good.has(c)){told=true;g.append(make('span','lab','全部'))}const b=make('button','ball');b.setAttribute('aria-label',n);b.setAttribute('aria-pressed',D.cs[slot]===c);if(good.has(c))b.setAttribute('aria-label',n+'，推荐');b.append(ballPic(c,42));b.onclick=()=>paint1(c);g.append(b)}
+      const w=make('label','word','调色盘'),i=make('input');i.type='color';i.value=D.cs[slot];i.setAttribute('aria-label','用调色盘挑颜色');i.onchange=()=>paint1(i.value);w.append(i);g.append(w);el.append(sl,g)}
+  }
+  if(tab==='pat'){const row=make('div','scroll');for(const k in PAT){const b=make('button','pat');b.setAttribute('aria-pressed',D.pat===k);const wide=k==='cable',s={st:wide?16:k==='brioche'?10:12,pat:k,cs:[D.cs[0]]},cw=wide?9.4:k==='brioche'?10:8.4,ch=cw*.8,o=cloth(s,40,17,cw,ch,false),[cv,g]=sheet(92,92);g.drawImage(o.cv,46-o.w/2,-o.pad-3,o.w,o.h);b.append(cv,document.createTextNode(PAT[k].n));b.onclick=()=>{D.pat=k;gauge();keep(pane);look(true)};row.append(b)}
+    el.append(row,make('p','note',mode==='on'&&!PAT[D.pat].ok(D.st)?`${D.st} 针对不上整组的${PAT[D.pat].n}，行数照样能数，就是没法提醒每行怎么织。`:PAT[D.pat].d));const on=row.querySelector('[aria-pressed=true]');if(on&&!hold)row.scrollLeft=on.offsetLeft-120}
+  if(tab==='str'){if(D.cs.length>1){el.append(chips(STYLE,k=>D.style===k,k=>D.style=k));
+      if(D.style!=='block')el.append(step(D.style==='mix'?'最宽几行':'一条织几行','stripe','行',2,2,400));
+      el.append(make('p','note',D.style==='block'?'分成几大段，一段一个颜色。':D.style==='mix'?'有宽有窄，像拿剩下的线随手织的。都在双数行换颜色。':'都在双数行换颜色，这样线头都在同一边。'))}
+    else{const row=make('div','scroll'),b=make('button','chip','加一种颜色');b.onclick=()=>{tab='look';kind='own';D.cs.push(lum(D.cs[0])>150?C('勃艮第'):C('象牙'));slot=1;D.bg='';tabs();pane();look(true)};row.append(b);el.append(row,make('p','note','现在就一个颜色，再加一个就能织条纹了。'))}}
+  if(tab==='size')el.append(chips(SIZE.map((z,i)=>[z[0],i]),i=>D.w===SIZE[i][1]&&D.l===SIZE[i][2],i=>{D.w=SIZE[i][1];D.l=SIZE[i][2]}),step('宽','w','厘米',1,4,200,marks),step('长','l','厘米',5,10,500,marks));
+  if(tab==='thick')el.append(chips(THICK.map((z,i)=>[z[0],i]),i=>thick===i,i=>{thick=i;gauge()}),step('10 厘米几针','gs','针',1,4,80,own),step('10 厘米几行','gr','行',1,4,120,own),make('p','note','这是个大概。先织一小块量一量，会更准。'));
+  if(tab==='now'){el.append(step('一共几针','st','针',1,2,400),step('织好了几行','done','行',1,0,9999),step('打算织到第几行','target','行',10,0,9999));if(PAT[D.pat].per||D.pat==='brioche')el.append(step('花样从第几行开始','from','行',1,1,9999))}
+}
+const marks=()=>[...document.querySelectorAll('#pane .chip')].forEach((c,i)=>c.setAttribute('aria-pressed',D.w===SIZE[i][1]&&D.l===SIZE[i][2])),own=()=>{thick=null;document.querySelectorAll('#pane .chip').forEach(c=>c.setAttribute('aria-pressed',false))};
+function open(m){came=['knit','fin'].find(k=>!$(k).hidden)||'cover';mode=m;hold=0;slot=0;tab=m==='on'?'now':'look';if(S&&S.st){D={...D,pat:S.pat,cs:[...S.cs],style:S.style||'even',stripe:S.stripe||20,bg:S.bg||'',from:S.from||1,name:S.name||''};if(m==='on'){D.st=S.st;D.done=S.done;D.target=S.target||0;D.gs=S.gs||22;D.gr=S.gr||28}}if(m==='new'){if(!S)D.pat='cable';thick=1;gauge();D.done=0}$('nm').value=D.name;show('studio')}
+
+/* ===== knitting ===== */
+function pace(){const a=S.gaps||[];if(a.length<4)return 0;const b=[...a].sort((x,y)=>x-y);return b[b.length>>1]}
+function span(ms){const s=Math.round(ms/1000),m=Math.round(ms/60000);return s<600?`${s>=60?` ${Math.floor(s/60)} 分`:''} ${s%60} 秒`:m<60?` ${m} 分钟`:m<180?` ${Math.floor(m/60)} 小时${m%60>=5?` ${m%60} 分`:''}`:` ${Math.round(m/60)} 小时`}
+function howNow(r){const p=PAT[S.pat],q=r-(S.from||1)+1;return q<1?['织边','照你原来的织']:p.ok(S.st)?p.how(q):OFF[S.pat]||LIKE}
+function repeat(r){const p=PAT[S.pat],q=r-(S.from||1);return p.per&&q>=0&&p.ok(S.st)?`一组 ${p.per} 行，第 ${q%p.per+1} 行`:''}
+function tokens(r){const p=PAT[S.pat],q=r-(S.from||1)+1;if(q<1||!p.ok(S.st))return null;if(p.tok)return p.tok(q);if(S.pat==='cable'&&(q-1)%8===6)return['k','k','k','p','p','x','p','p','x'];
+  return Array.from({length:16},(_,i)=>{const f=p.k(q,q%2?i:S.st-1-i,S);return(q%2?f:!f)?'k':'p'})}
+function band(r){const [g,W,H]=fit($('band')),t=tokens(r);if(!t||!W)return;const n=14,cw=W/n,L=[];let x=0;for(const k of t){const w=k==='x'?6:1,l=L[L.length-1];if(l&&l.k===k&&k!=='x'&&'kp'.includes(k))l.n++;else L.push({k,n:w,x});x+=w}
+  const c=S.cs[0],dark=night(),A=dark?mix(c,UI.panel,.45):mix(UI.panel,c,lum(c)>200?.75:.3),B=dark?UI.tint:mix(UI.panel,c,lum(c)>200?.35:.11);
+  for(const {k,n:m,x} of L){if(x>=n)break;g.fillStyle=k==='p'?B:A;g.globalAlpha=k==='p'?.75:1;g.beginPath();g.roundRect(x*cw+1.5,2,m*cw-3,H-4,8);g.fill();g.globalAlpha=1;g.strokeStyle=UI.ink;g.lineWidth=1.7;g.lineCap='round';g.lineJoin='round';const y=H/2;
+    if(k==='x'){g.beginPath();for(let i=0;i<3;i++){g.moveTo((x+3.5+i)*cw,y+8);g.lineTo((x+.5+i)*cw,y-8)}g.stroke();g.globalAlpha=.35;g.beginPath();for(let i=0;i<3;i++){g.moveTo((x+.5+i)*cw,y+8);g.lineTo((x+3.5+i)*cw,y-8)}g.stroke();g.globalAlpha=1;continue}
+    for(let i=0;i<m;i++){const X=(x+i+.5)*cw;g.beginPath();if(k==='k'){g.moveTo(X,y-7);g.lineTo(X,y+7)}else if(k==='p'){g.moveTo(X-6,y);g.lineTo(X+6,y)}else if(k==='o'){g.arc(X,y,5.6,0,TAU)}else if(k==='t'){g.moveTo(X+5,y-8);g.lineTo(X-6,y+7);g.moveTo(X-1,y);g.lineTo(X+6,y+7)}else if(k==='s'){g.moveTo(X-5,y+7);g.lineTo(X-5,y-1);g.arc(X,y-1,5,Math.PI,0);g.lineTo(X+5,y+7)}g.stroke()}}
+  g.globalCompositeOperation='destination-in';const f=g.createLinearGradient(W*.72,0,W,0);f.addColorStop(0,'#000');f.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=f;g.fillRect(0,0,W,H);g.globalCompositeOperation='source-over'}
+const lerp=(a,b,p)=>a+(b-a)*p;
+function scene(p=1){
+  const cv=$('c2'),[g,W,H]=fit(cv);if(!W)return;const box=cv.getBoundingClientRect(),ty=$('tray').getBoundingClientRect().top-box.top,tb=$('tap').getBoundingClientRect(),e=ease(p);
+  const y=$('name').getBoundingClientRect().bottom-box.top+30,[cw,ch]=cell(S,W,27),fw=cw*S.st,x=(W-fw)/2,n=S.done,rows=Math.ceil((ty-y)/ch)+4;
+  /* cloth */
+  if(p<1&&n>0){const o=cloth(S,n-1,rows,cw,ch);if(o.n)lay(g,o,x,y+12+e*ch);const f=cloth(S,n,1,cw,ch,false),cut=fw*e;g.save();g.beginPath();g.rect(n%2?x+fw-cut-2:x-6,y,cut+8,ch*3+14);g.clip();g.drawImage(f.cv,x-f.pad,y+12-f.pad,f.w,f.h);g.restore()}
+  else if(n>0)lay(g,cloth(S,n,rows,cw,ch),x,y+12);
+  const next=colourOf(S,n+1),cur=p<1?colourOf(S,n):next;needle(g,W,y,S,x,cw,colourOf(S,Math.max(1,p<.5?n-1:n)));
+  /* tray */
+  g.fillStyle=UI.panel;g.beginPath();g.roundRect(0,ty,W,H-ty+60,34);g.fill();
+  if(S.target){const X=24,w=W-48,Y=ty+22,h=11,N=Math.round(w/2.6),at=Math.min(1,(n-1+e)/S.target),xs=X+w*Math.max(0,at);
+    for(let i=0;i<N;i++){const c=colourOf(S,Math.min(S.target,Math.floor(i/N*S.target)+1)),px=X+i/N*w,on=px<xs;g.fillStyle=on?(i%2?tones(c).a:tones(c).b):mix(c,UI.panel,night()?.6:.74);g.fillRect(px,Y,w/N+.4,h)}
+    for(const [sx,d,c] of [[X,-1,S.cs[0]],[X+w,1,mix(colourOf(S,S.target),UI.panel,.6)]]){g.strokeStyle=c;g.lineWidth=1.2;g.lineCap='round';for(let i=0;i<4;i++){g.beginPath();g.moveTo(sx,Y+1.4+i*2.7);g.lineTo(sx+d*6,Y+1+i*2.9);g.stroke()}}
+    if(n){g.fillStyle='#c79f67';g.beginPath();g.roundRect(xs-1.6,Y-5,3.4,h+10,1.7);g.fill()}}
+  /* yarn: ball, thread, other balls waiting */
+  const bx=tb.left-box.left+tb.width/2,left=S.target?Math.max(0,1-n/S.target):.75,R=Math.min(54,(tb.height-38)/2)*(.64+.36*left),by=tb.bottom-box.top-parseFloat(getComputedStyle($('tap').parentNode).paddingBottom||0)-38-R,sq=1-.05*Math.sin(Math.min(1,p*1.6)*Math.PI);
+  const cols=[];for(let q=n+2;S.stripe&&q<n+400&&cols.length<2&&(!S.target||q<=S.target);q++){const c=colourOf(S,q);if(c!==cur&&!cols.includes(c))cols.push(c)}cols.forEach((c,i)=>ball(g,bx+(i?1:-1)*R*1.22,by+R*.42,R*.56,c,1.3+i*2,9));
+  const from=n%2?1:0,side=p<1?lerp(from,1-from,e):(n%2?0:1),ax=x+fw*side,mx=lerp(10,W-10,side),dir=side*2-1,sw=p<1?Math.sin(p*Math.PI*2)*7*(1-p):0;
+  thread(g,[[ax,y+9],[ax+dir*12,y+15],[mx,y+22],[mx+sw*.4,y+72],[mx+sw,lerp(y,by,.55)],[mx-sw,by-R*2.3],[mx+sw*.3,by-R*1.05],[mx,by-R*.3],[bx+dir*R*1.5,by-R*1.12],[bx+dir*R*.42,by-R*.8]],Math.min(3.6,Math.max(2.3,cw*.46)),cur);
+  g.save();g.translate(bx,by+R);g.scale(1/Math.sqrt(sq),sq);ball(g,0,-R,R,cur,spin-(1-e)*1.25);g.restore()
+}
+function paint(play){
+  const r=S.done+1,h=howNow(r),rep=repeat(r),turn=r>1&&colourOf(S,r)!==colourOf(S,r-1),v=pace(),left=S.target-S.done;
+  $('name').textContent=S.name||'啊...还要织么？';$('how').textContent=h[0];$('how').style.fontSize=h[0].length>8?'20px':'';$('rep').textContent=rep;$('rep').hidden=!rep;
+  $('how2').textContent=turn?`这一行换${yarnName(colourOf(S,r))}`:h[1];$('how2').className=turn?'swap':'';
+  $('togo').textContent=S.target?left>0?`还差 ${left} 行`:'长度够了':`织好了 ${S.done} 行`;$('eta').textContent=S.target&&left>0&&v?`大约${span(left*v)}`:`${PAT[S.pat].n}，${S.st} 针`;
+  $('undo').disabled=!S.done;$('say').setAttribute('aria-pressed',!!S.voice);$('c2').setAttribute('aria-label',`织好了 ${S.done} 行`);
+  $('num').style.fontSize=r>999?'58px':'';$('num').textContent=r;band(r);
+  if(play){if(!calm())$('num').animate([{transform:'translateY(16px)',opacity:0},{transform:'none',opacity:1}],{duration:260,easing:'cubic-bezier(.22,.8,.26,1)'});tween(420,scene)}else{cancelAnimationFrame(raf);scene()}}
+function speak(){if(!S.voice||!window.speechSynthesis)return;const r=S.done+1,h=howNow(r),turn=r>1&&colourOf(S,r)!==colourOf(S,r-1),u=new SpeechSynthesisUtterance(`第${r}行${turn?'，换'+yarnName(colourOf(S,r)):S.pat==='stock'||PAT[S.pat].per?'，'+h[0]:''}`);u.lang='zh-CN';speechSynthesis.cancel();speechSynthesis.speak(u)}
+async function stayOn(){try{if(navigator.wakeLock&&!$('knit').hidden)lock=await navigator.wakeLock.request('screen')}catch(e){}}
+function question(t,p,yes,no,onYes,onNo,n){$('askT').textContent=t;$('askP').textContent=p||'';$('askP').hidden=!p;$('yes').textContent=yes;$('no').textContent=no;$('askN').hidden=n==null;if(n!=null)$('askN').value=n;asking=onYes;cancel=onNo||null;$('ask').hidden=$('veil').hidden=false;(n!=null?$('askN'):$('yes')).focus({preventScroll:true})}
+function shut(f){$('ask').hidden=$('veil').hidden=true;asking=cancel=null;f&&f()}
+function done(){
+  if(!$('ask').hidden)return;const t=Date.now(),gap=S.last?t-S.last:0,usual=pace();
+  if(gap&&gap<900)return;                                   /* two quick taps count once */
+  S.done++;S.last=t;spin+=1.25;
+  const rest=!gap||gap>6e5||(usual&&gap>4*usual);            /* a long gap is a break, not a slow row */
+  if(rest)S.sit=t;else S.total=(S.total||0)+gap;
+  const missed=!rest&&usual&&gap>1.75*usual;if(!rest&&!missed)S.gaps=[...(S.gaps||[]),gap].slice(-9);
+  save();paint(true);speak();stayOn();
+  if(S.target&&S.done===S.target)setTimeout(()=>show('fin'),650);
+  else if(missed)question('是不是漏点了一行？',`这次隔了${span(gap)}，你平时一行只要${span(usual)}。`,'补一行','没漏',()=>{S.done++;spin+=1.25;save();paint(true)});
+  else if(t-(S.sit||t)>18e5){S.sit=t;save();question('都织了半小时啦','放下针歇会儿，转转手腕，看看远处。','歇一会儿','接着织',()=>{S.last=0;save()})}}
+
+/* ===== wiring ===== */
+let came='cover';
+const fresh=()=>S&&S.done>9&&S.done!==S.target?question('开始新围巾？',`这条已经织了 ${S.done} 行，开始新的，它的进度就没了。`,'先不了','开始新的',null,()=>open('new')):open('new');
+document.querySelector('[data-mode=on]').onclick=()=>S&&S.st?show('knit'):open('on');document.querySelector('[data-mode=new]').onclick=fresh;$('top').onclick=()=>show('cover');
+$('nm').oninput=()=>D.name=$('nm').value.trim();$('nm').onkeydown=e=>e.key==='Enter'&&$('nm').blur();
+$('go').onclick=()=>{const keepIt=mode==='on'&&S?{gaps:S.gaps,total:S.total,born:S.born}:{};S={...plan(),...keepIt,voice:S&&S.voice,last:0,sit:0};S.born=S.born||Date.now();save();show('knit')};
+$('back').onclick=()=>show(came);
+$('menu').onclick=()=>open('on');
+$('yes').onclick=()=>shut(asking);$('no').onclick=()=>shut(cancel);$('veil').onclick=()=>shut();
+$('tap').onclick=done;$('undo').onclick=()=>{if(S.done){S.done--;S.last=0;save();paint()}};
+$('say').onclick=()=>{S.voice=!S.voice;save();paint();speak()};
+$('jump').onclick=()=>question('现在织第几行？','','改好了','不改',()=>{const v=parseInt($('askN').value,10);if(v>0){S.done=Math.min(9999,v)-1;S.last=0;save();paint()}},null,S.done+1);
+$('finNew').onclick=()=>open('new');$('finMore').onclick=()=>{S.target=0;save();show('knit')};
+const again=()=>{if(!$('knit').hidden){dress(S.cs[0],S.bg);paint()}if(!$('cover').hidden)home();if(!$('studio').hidden){dress(D.cs[0],D.bg);pane();look()}if(!$('fin').hidden){dress(S.cs[0],S.bg);finish()}};
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(again,60)});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',again);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)stayOn()});
+/* her progress is kept by the copy on the home screen, so say that first */
+if(location.protocol==='https:'&&!navigator.standalone&&!matchMedia('(display-mode:standalone)').matches){$('home').hidden=false;$('home').textContent=/MicroMessenger/i.test(navigator.userAgent)?'微信里存不住进度。先点右上角的 ···，选用浏览器打开。':'先把它放到桌面：点「分享」，选「添加到主屏幕」。以后从桌面打开，才记得住织到哪儿。'}
+if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='new'&&performance.now()<15000&&!sessionStorage.fresh){sessionStorage.fresh=1;location.reload()}})}
+(document.fonts&&document.fonts.load?document.fonts.load('600 20px Song','围巾'):Promise.resolve()).catch(()=>{}).then(()=>{show('cover');tween(1100,cover)});
+</script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+.DS_Store
+__pycache__/
+*.log
+*.npz
+*.exr
+render/out/
+node_modules/

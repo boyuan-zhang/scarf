@@ -1,0 +1,6 @@
+import {createRequire} from 'module';import {execSync} from 'child_process';const require=createRequire(execSync('npm root -g').toString().trim()+'/');const pp=require('puppeteer-core');import os from 'os';
+const X=os.homedir()+'/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell',wait=ms=>new Promise(r=>setTimeout(r,ms));const U=process.argv[2],tag=process.argv[3];
+const b=await pp.launch({executablePath:X,args:['--no-sandbox']});
+await Promise.all([['day','light',664],['night','dark',664],['full','light',844]].map(async([n,m,h])=>{const c=await b.createBrowserContext(),p=await c.newPage();p.on('pageerror',e=>console.log(n,e.message));await p.emulateMediaFeatures([{name:'prefers-color-scheme',value:m}]);await p.setViewport({width:390,height:h,deviceScaleFactor:2,isMobile:true,hasTouch:true});await p.goto(U,{waitUntil:'load'});await wait(1500);
+  const shot=k=>p.screenshot({path:os.tmpdir()+`/see-${tag}-${n}-${k}.png`});await shot('1cover');await p.click('[data-mode=new]');await wait(1100);await shot('2studio');await p.click('#go');await wait(900);await shot('3start');await p.evaluate(()=>{S.done=58;S.name='';save();paint()});await wait(500);await shot('4knit');await p.evaluate(()=>{S.target=S.done;save();show('fin')});await wait(1300);await shot('5fin')}));
+await b.close();

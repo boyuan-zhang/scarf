@@ -57,7 +57,17 @@ main{position:fixed;inset:0;max-width:560px;margin:0 auto;display:grid}
 .card:active{transform:scale(.97)}
 .card b{font-family:var(--song);font-weight:400;font-size:22px;line-height:1.3;letter-spacing:.03em}
 .card small{font-size:14px;line-height:1.5;color:var(--soft)}
-.link{display:block;margin:12px auto -10px;height:44px;padding:0 20px;font-size:14px;color:var(--soft);text-decoration:underline;text-decoration-color:var(--tint);text-decoration-thickness:1.5px;text-underline-offset:6px}
+.links{display:flex;justify-content:center;gap:8px;margin:12px 0 -10px}
+.links:not(:has(:not([hidden]))){display:none}
+#shelf{margin:14px -28px -4px;padding:0 28px}
+.mini{display:flex;align-items:center;gap:11px;height:64px;padding:0 18px 0 8px;border-radius:20px;background:var(--ground);text-align:left}
+.mini canvas{width:48px;height:48px;border-radius:14px}
+.mini b{display:block;font-family:var(--song);font-weight:400;font-size:17px;line-height:1.35;max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mini small{display:block;font-size:13px;line-height:1.4;color:var(--soft)}
+.mini.add{padding:0 18px;font-size:15px;color:var(--soft);background:none;box-shadow:inset 0 0 0 1.4px var(--tint)}
+#tell{position:fixed;left:50%;bottom:calc(34px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:calc(100% - 48px);padding:13px 20px;border-radius:22px;background:var(--ink);color:var(--panel);font-size:15px;line-height:1.55;z-index:5;animation:in .25s}
+#askL{width:100%;border:0;background:var(--tint);border-radius:20px;font:14px/1.5 ui-sans-serif,system-ui;color:inherit;padding:14px 16px;margin-top:16px;outline:none;resize:none}
+.link{height:44px;padding:0 14px;font-size:14px;color:var(--soft);text-decoration:underline;text-decoration-color:var(--tint);text-decoration-thickness:1.5px;text-underline-offset:6px}
 .card.main{background:var(--ink);color:var(--panel);order:-1}
 .card.main small{color:inherit;opacity:.72}
 .foot{padding:32px 28px calc(28px + env(safe-area-inset-bottom));background:var(--panel);border-radius:34px 34px 0 0;margin-top:-34px;position:relative;transition:background .5s}
@@ -72,7 +82,7 @@ main{position:fixed;inset:0;max-width:560px;margin:0 auto;display:grid}
 .bar button{height:44px;text-align:left;padding:0 12px}
 .bar button:last-child{text-align:right}
 .bar input,.bar h1{border:0;background:none;text-align:center;font-family:var(--song);font-weight:400;font-size:19px;letter-spacing:.03em;width:100%;outline-offset:0;border-radius:10px;padding:6px 0;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
-.tabs{display:flex;justify-content:space-between;align-items:baseline;padding:6px 24px 0}
+.tabs{display:flex;justify-content:space-between;align-items:baseline;padding:6px 22px 0}
 .tabs button{height:46px;padding:0 3px;font-size:16px;color:var(--soft);transition:color .2s}
 .tabs [aria-selected=true]{color:var(--ink);font-family:var(--song);font-weight:400;font-size:23px;letter-spacing:.04em}
 #pane{height:200px;overflow:hidden auto;padding:8px 0 0;overscroll-behavior:contain}
@@ -89,6 +99,8 @@ main{position:fixed;inset:0;max-width:560px;margin:0 auto;display:grid}
 .pat[aria-pressed=true]{color:var(--ink);font-weight:500}
 .pat[aria-pressed=true] canvas{box-shadow:0 0 0 3px var(--panel),0 0 0 5.5px var(--ink)}
 .pat:active canvas{transform:scale(.95)}
+.need{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:12px;height:44px;padding:0 24px}
+.need canvas{width:34px;height:34px}.need b{font-weight:500;font-size:16px}.need span{font-size:16px}
 .note{padding:4px 24px 0;font-size:15px;line-height:1.7;color:var(--soft);text-wrap:balance}
 .slots{display:flex;gap:4px;padding:0 16px 2px;overflow:auto hidden;scrollbar-width:none}
 .slot{flex:none;display:flex;align-items:center;gap:6px;height:46px;border-radius:23px;padding:0 4px;font-size:15px;white-space:nowrap}
@@ -159,6 +171,7 @@ main{position:fixed;inset:0;max-width:560px;margin:0 auto;display:grid}
 .les h2{display:flex;align-items:center;gap:12px;font-size:29px;line-height:1.35;letter-spacing:.04em}
 .les h2 svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .les>p{margin-top:6px;font-size:16px;line-height:1.75;color:var(--soft)}
+.key{display:flex;align-items:center;gap:8px;margin:10px 24px 0;font-size:15px;color:var(--soft)}.key i{width:14px;height:14px;border-radius:7px}.key i+i,.key i:nth-of-type(2){margin-left:14px}
 .film{position:relative;margin:16px -8px 0;border-radius:24px;overflow:hidden;background:#efece6;aspect-ratio:6/5;display:block;width:calc(100% + 16px)}
 .film img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .4s}
 .film img.on{opacity:1}
@@ -204,14 +217,15 @@ main{position:fixed;inset:0;max-width:560px;margin:0 auto;display:grid}
     <h1>啊...还要织么？</h1>
     <p>每织完一行，点一下毛线球，<br>织到哪儿我都帮你记着。</p>
     <div class="two"><button class="card" data-mode="on"><b>继续织</b><small id="where"></small></button><button class="card" data-mode="new"><b>开始新围巾</b><small>挑花样，配颜色</small></button></div>
-    <button id="drop" class="link" hidden></button>
+    <div id="shelf" class="scroll" hidden></div>
+    <div class="links"><button id="drop" class="link" hidden></button><button id="copy" class="link" hidden>备份进度</button></div>
     <p id="home" hidden></p>
   </div>
 </main>
 
 <main id="studio" hidden>
   <div class="bar"><button id="back">返回</button><input id="nm" value="" placeholder="给它起个名字" maxlength="12" aria-label="这条围巾叫什么"><button id="quit" hidden>不织了</button></div>
-  <div class="stage"><canvas id="c1" role="img" aria-label="围巾的样子"></canvas><canvas id="p1" class="photo" role="img" aria-label="织好以后的样子"></canvas><div class="peek"><button id="flip">看针法</button><button id="big">看大图</button></div></div>
+  <div class="stage"><canvas id="c1" role="img" aria-label="围巾的样子"></canvas><canvas id="p1" class="photo" role="img" aria-label="织好以后的样子"></canvas><div class="peek"><button id="how2" hidden>怎么织</button><button id="flip">看针法</button><button id="big">看大图</button></div></div>
   <div class="sheet">
   <div class="tabs" id="tabs" role="tablist"></div>
   <section id="pane"></section>
@@ -249,9 +263,11 @@ main{position:fixed;inset:0;max-width:560px;margin:0 auto;display:grid}
 </main>
 
 <div id="veil" hidden></div>
+<p id="tell" role="status" hidden></p>
 <div class="ask" id="ask" role="dialog" aria-modal="true" aria-labelledby="askT" hidden>
   <h2 id="askT"></h2><p id="askP"></p>
   <input id="askN" inputmode="numeric" aria-label="行数" hidden>
+  <textarea id="askL" rows="3" aria-label="备份" placeholder="把备份粘贴到这里" hidden></textarea>
   <div class="two"><button class="pill" id="yes"></button><button class="pill light" id="no"></button></div>
 </div>
 
@@ -443,11 +459,15 @@ function tag(g,x,y,a,b,col){ /* the little woven label */
   g.fillStyle='#3b2f2a';g.textAlign='center';g.textBaseline='middle';g.fillText(a,w/2,b?h*.34:h/2+.5);if(b){g.font='600 11px Song,serif';g.fillText(b,w/2,h*.7)}g.restore()}
 
 /* ===== state ===== */
-let S=load(),mode='new',tab='pat',slot=0,thick=1,asking=null,cancel=null,raf=0,spin=0,lock=null;
+let BOX=shelf(),S=BOX.list[BOX.at]||null,adding=false,mode='new',tab='pat',slot=0,thick=1,asking=null,cancel=null,raf=0,spin=0,lock=null;
 const FIRST=LOOKS.best[0];let kind='best',nth=-1;
 let D={pat:'rib2',cs:[...FIRST.cs],style:FIRST.style,stripe:FIRST.stripe,bg:FIRST.bg,w:20,l:160,gs:27,gr:30,st:44,done:0,target:0,from:1,name:''};
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&!s.cs)s.cs=[s.c1,s.c2,s.c3].filter(Boolean);if(s&&s.name==='我的围巾')s.name='';return s}catch(e){return null}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+/* several scarves at once; S is the one in her hands */
+function shelf(){try{const b=JSON.parse(localStorage.getItem('scarf3'));if(b&&Array.isArray(b.list))return b}catch(e){}const s=load();return{list:s&&s.st?[{...s,born:s.born||Date.now()}]:[],at:0}}
+function save(){if(S&&S.st){S.born=S.born||Date.now();const i=BOX.list.findIndex(x=>x.born===S.born);if(i<0){BOX.list.unshift(S);BOX.at=0}else{BOX.list[i]=S;BOX.at=i}}try{localStorage.setItem('scarf3',JSON.stringify(BOX))}catch(e){}}
+const over=s=>s.target>0&&s.done>=s.target,where=s=>over(s)?'织好了':s.done?`织到第 ${s.done} 行了`:'刚起好针';
+let hush=0;function tell(t){const e=$('tell');e.textContent=t;e.hidden=false;clearTimeout(hush);hush=setTimeout(()=>e.hidden=true,3600)}
 const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 function tween(ms,f,end){cancelAnimationFrame(raf);if(calm()){f(1);end&&end();return}const t0=performance.now();(function go(t){const p=Math.min(1,Math.max(0,(t-t0)/ms));f(p);p<1?raf=requestAnimationFrame(go):end&&end()})(t0)}
 const ease=p=>1-(1-p)**3;
@@ -461,11 +481,23 @@ function hang(cv,s,W0,opt={}){const [g,W,H]=fit(cv);if(!W||!H)return;const y=opt
   if(opt.needle!==false)needle(g,W,y,s,x,cw,colourOf(s,n));
   if(opt.tag){g.save();if(opt.p<1)g.globalAlpha=Math.max(0,opt.p*3-2);tag(g,x+cw*s.st-14,opt.end?y+12+n*ch-14:H-(opt.low||26),opt.tag[0],opt.tag[1],s.cs[0]);g.restore()}}
 function cover(p=1){const mine=S&&S.st,s=mine?{...S,done:0}:{pat:'cable',cs:FIRST.cs,style:'thin',stripe:26,st:40,gs:27,gr:31};hang($('c0'),s,26,{tag:[mine&&S.name||'手织'],low:62,p})}
-function home(){const mine=S&&S.st;$('where').textContent=mine?S.done?`织到第 ${S.done} 行了`:'刚起好针':'手上有织了一半的';document.querySelector(`[data-mode=${mine?'on':'new'}]`).classList.add('main');document.querySelector(`[data-mode=${mine?'new':'on'}]`).classList.remove('main');const old=!mine&&was();$('drop').hidden=!mine&&!old;$('drop').textContent=mine?'不织这条了':'找回上一条';mine?dress(S.cs[0],S.bg):dress(FIRST.cs[0],FIRST.bg);const draw=()=>{if(!$('cover').hidden&&!$('p0').classList.contains('on'))tween(1100,cover)};clearTimeout(slow);slow=setTimeout(draw,2500);pose($('p0'),'fold',mine?S:{pat:'cable',cs:FIRST.cs,style:'thin',stripe:26,target:480},draw)}
-let slow=0
-/* giving a scarf up keeps one copy, in case she changes her mind */
-function was(){try{return JSON.parse(localStorage.getItem(KEY+'-old'))}catch(e){return null}}
-function drop(){question('不织这条了？',S.done?`已经织了 ${S.done} 行，放弃以后就从头开始。`:'','先留着','不织了',null,()=>{try{localStorage.setItem(KEY+'-old',JSON.stringify(S));localStorage.removeItem(KEY)}catch(e){}S=null;show('cover')})}
+function home(){const mine=!!(S&&S.st),old=was();$('where').textContent=mine?where(S):'手上有织了一半的';document.querySelector(`[data-mode=${mine?'on':'new'}]`).classList.add('main');document.querySelector(`[data-mode=${mine?'new':'on'}]`).classList.remove('main');
+  $('drop').hidden=!mine&&!old;$('drop').textContent=old?'找回刚才那条':'不织这条了';$('copy').hidden=!BOX.list.length&&!standalone;$('copy').textContent=BOX.list.length?'备份进度':'从备份恢复';
+  const el=$('shelf');el.innerHTML='';el.hidden=!mine;if(mine){for(const s of BOX.list)if(s.born!==S.born){const b=make('button','mini'),[cv,g]=sheet(48,48),o=cloth({st:9,pat:'stock',cs:s.cs,style:'even',stripe:Math.ceil(12/s.cs.length)},12,14,6.4,4.8,false),t=make('span');g.drawImage(o.cv,24-o.w/2,-o.pad-1,o.w,o.h);t.append(make('b','',s.name||PAT[s.pat].n),make('small','',where(s)));b.append(cv,t);b.onclick=()=>{S=s;save();show('cover')};el.append(b)}
+    const a=make('button','mini add','手上还有一条，也记上');a.onclick=()=>open('on',true);el.append(a)}
+  mine?dress(S.cs[0],S.bg):dress(FIRST.cs[0],FIRST.bg);const draw=()=>{if(!$('cover').hidden&&!$('p0').classList.contains('on'))tween(1100,cover)};clearTimeout(slow);slow=setTimeout(draw,2500);pose($('p0'),'fold',mine?S:{pat:'cable',cs:FIRST.cs,style:'thin',stripe:26,target:480},draw)}
+let slow=0;const standalone=navigator.standalone||matchMedia('(display-mode:standalone)').matches;
+/* giving a scarf up keeps a copy for a day, in case she changes her mind */
+function was(){try{const o=JSON.parse(localStorage.getItem('scarf-old'));return o&&Date.now()-o.t<864e5?o.s:null}catch(e){return null}}
+function drop(){question('不织这条了？',S.done?`已经织了 ${S.done} 行，拿走以后就不再记它。`:'','先留着','不织了',null,()=>{try{localStorage.setItem('scarf-old',JSON.stringify({s:S,t:Date.now()}))}catch(e){}BOX.list=BOX.list.filter(x=>x.born!==S.born);BOX.at=0;S=BOX.list[0]||null;save();show('cover')})}
+function undrop(){S=was();localStorage.removeItem('scarf-old');if(S)save();show('cover')}
+/* a safe copy: a link she can send to herself; opening or pasting it brings everything back */
+const pack=()=>btoa(unescape(encodeURIComponent(JSON.stringify(BOX.list.map(({gaps,last,sit,...s})=>s))))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+function unpack(t){try{const m=/keep=([\w-]+)/.exec(t)||/^\s*([\w-]{20,})\s*$/.exec(t),L=JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')))));return L.filter(s=>s&&s.st>0&&PAT[s.pat]&&Array.isArray(s.cs)&&s.cs.length&&s.cs.every(c=>/^#[0-9a-f]{6}$/i.test(c))&&s.done>=0).map(s=>({...s,name:String(s.name||'').slice(0,12),born:+s.born||Date.now()+Math.random()}))}catch(e){return[]}}
+function restore(t){const L=unpack(t);if(!L.length)return tell('没认出来。要整段粘贴，从头到尾都要。');question(`把 ${L.length} 条围巾放回来？`,L.map(s=>`${s.name||PAT[s.pat].n}，${where(s)}`).join('；')+'。','放回来','不用了',()=>{for(const s of L){const i=BOX.list.findIndex(x=>x.born===s.born);if(i<0)BOX.list.push(s);else if(s.done>BOX.list[i].done)BOX.list[i]={...BOX.list[i],...s}}S=BOX.list[BOX.at]||BOX.list[0];save();show('cover');tell('都放回来了。')})}
+async function hand(text,ok){try{if(navigator.share){await navigator.share({text});return}}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(text);tell(ok)}catch(e){question('长按，全选，复制','','好了','关掉',null,null,'paste');$('askL').value=text;$('askL').select()}}
+function copy(){const back=()=>setTimeout(()=>question('粘贴备份','把以前存的那段话整段粘贴进来。','恢复','不用了',()=>{const t=$('askL').value;setTimeout(()=>restore(t),60)},null,'paste'),60);if(!BOX.list.length)return back();
+  question('备份进度','进度只存在这台手机里。存一份发给自己，换手机、误删了都能找回来。','存一份','从备份恢复',()=>{const d=new Date();hand(`围巾进度备份（${d.getMonth()+1} 月 ${d.getDate()} 日，${BOX.list.length} 条）\n${location.origin+location.pathname}#keep=${pack()}`,'复制好了，发到微信的文件传输助手里存着。')},back)}
 function finish(){const s={...S,done:0};pose($('p3'),'fold',S);$('story').textContent=story();tween(900,p=>hang($('c3'),s,34,{needle:false,end:true,fringe:true,lift:44,p,tag:[S.name||'手织',new Date().toLocaleDateString('zh-CN',{year:'numeric',month:'long',day:'numeric'})]}))}
 function story(){const h=S.total?`，前后织了${span(S.total)}`:'';const a=S.born?new Date(S.born):null,b=new Date();const day=d=>`${d.getMonth()+1} 月 ${d.getDate()} 日`;return `${PAT[S.pat].n}，${S.st} 针，${S.done} 行${h}。${a&&a.toDateString()!==b.toDateString()?`从 ${day(a)}织到 ${day(b)}。`:''}`}
 
@@ -506,12 +538,12 @@ let flat=false;
 function look(play){const real=plan(),s=real.style==='block'?{...real,target:0,stripe:3,cs:real.cs}:real,f=p=>{$('studio').classList.toggle('pic',!!$('p1').classList.contains('on')&&!flat);const cv=$('c1'),b=cv.getBoundingClientRect(),[cw,ch]=cell(s,b.width,34);
     const need=!s.stripe?0:s.style==='ends'?s.stripe*(s.cs.length>2?s.cs.length*2-1.7:3.3):s.style==='thin'?s.stripe*1.7:s.style==='mix'?s.stripe*4:s.stripe*(s.cs.length-.1),z=need?Math.min(1,Math.max(.4,(b.height-92)/(need*ch))):1;
     hang(cv,s,(b.width-cw*z*s.st)/2,{end:true,fringe:true,top:-16,lift:14,p,tag:z>.6?['手织']:null})};
-  const scene=tab==='str'?'rail':'fold',pic=!flat&&has(scene,real);$('flip').textContent=flat?'看实物':'看针法';$('flip').hidden=$('big').hidden=!has(scene,real);$('studio').classList.toggle('pic',pic);if(pic)pose($('p1'),scene,real,()=>f(1));else $('p1').classList.remove('on');
+  const scene=tab==='str'?'rail':'fold',pic=!flat&&has(scene,real);$('flip').textContent=flat?'看实物':'看针法';$('how2').hidden=tab!=='pat';$('flip').hidden=$('big').hidden=!has(scene,real);$('studio').classList.toggle('pic',pic);if(pic)pose($('p1'),scene,real,()=>f(1));else $('p1').classList.remove('on');
   if(!pic||!$('p1').classList.contains('on'))play?tween(620,f):f(1);const a=real;
   if(mode==='new'){$('ans').textContent=`起 ${a.st} 针，织 ${a.target} 行`;$('ans2').textContent=`宽 ${Math.round(a.st/a.gs*10)} 厘米，长 ${Math.round(a.target/a.gr*10)} 厘米`}
   else{$('ans').textContent=`第 ${a.done+1} 行接着织`;$('ans2').textContent=a.target?`还差 ${Math.max(0,a.target-a.done)} 行`:`${PAT[a.pat].n}，${a.st} 针`}}
-const TABS={new:[['look','配色'],['pat','花样'],['str','条纹'],['size','大小'],['thick','粗细']],on:[['now','进度'],['look','配色'],['pat','花样'],['str','条纹']]};
-function tabs(){const el=$('tabs');el.innerHTML='';for(const [k,n] of TABS[mode]){const b=document.createElement('button');b.textContent=n;b.setAttribute('role','tab');b.setAttribute('aria-selected',tab===k);b.onclick=()=>{const was=tab;tab=k;tabs();pane();if((was==='str')!==(k==='str'))look()};el.append(b)}}
+const TABS={new:[['look','配色'],['pat','花样'],['str','条纹'],['size','大小'],['thick','粗细'],['buy','买线']],on:[['now','进度'],['look','配色'],['pat','花样'],['str','条纹'],['buy','买线']]};
+function tabs(){const el=$('tabs');el.innerHTML='';for(const [k,n] of TABS[mode]){const b=document.createElement('button');b.textContent=n;b.setAttribute('role','tab');b.setAttribute('aria-selected',tab===k);b.onclick=()=>{const was=tab;tab=k;tabs();pane();if((was==='str')!==(k==='str')||was==='pat'||k==='pat')look()};el.append(b)}}
 function gauge(){if(thick==null||mode!=='new')return;const [a,b]=EASE[D.pat];D.gs=Math.round(THICK[thick][1]*a);D.gr=Math.round(THICK[thick][2]*b)}
 function make(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;if(t==='button')e.type='button';return e}
 function chips(items,on,pick){const row=make('div','scroll');for(const [n,k] of items){const b=make('button','chip',n);b.setAttribute('aria-pressed',on(k));b.onclick=()=>{pick(k);keep(()=>pane());look(true)};row.append(b)}return row}
@@ -544,16 +576,22 @@ function pane(){const el=$('pane');el.innerHTML='';
     else{const row=make('div','scroll'),b=make('button','chip','加一种颜色');b.onclick=()=>{tab='look';kind='own';D.cs.push(lum(D.cs[0])>150?C('勃艮第'):C('象牙'));slot=1;D.bg='';tabs();pane();look(true)};row.append(b);el.append(row,make('p','note','现在就一个颜色，再加一个就能织条纹了。'))}}
   if(tab==='size')el.append(chips(SIZE.map((z,i)=>[z[0],i]),i=>D.w===SIZE[i][1]&&D.l===SIZE[i][2],i=>{D.w=SIZE[i][1];D.l=SIZE[i][2]}),step('宽','w','厘米',1,4,200,marks),step('长','l','厘米',5,10,500,marks));
   if(tab==='thick')el.append(chips(THICK.map((z,i)=>[z[0],i]),i=>thick===i,i=>{thick=i;gauge()}),step('10 厘米几针','gs','针',1,4,80,own),step('10 厘米几行','gr','行',1,4,120,own),make('p','note','这是个大概。先织一小块量一量，会更准。'));
+  if(tab==='buy'){const w=wool(plan());if(!w)el.append(make('p','note','先到「进度」里填一下打算织到第几行，就能算出还要多少线。'));else{for(const {c,g} of w.each){const d=make('div','need');d.append(ballPic(c,34),make('b','',yarnName(c).replace('另一种线','自己挑的')),make('span','',`约 ${g} 克，买 ${Math.ceil(g/50)} 团`));el.append(d)}
+      el.append(make('p','note',`${w.kind}，一团 50 克来算，多留了一成。${w.tools}。同一种颜色一次买齐，缸号要一样，不然会有色差。`));const row=make('div','scroll'),b=make('button','chip','把清单发给自己');b.onclick=()=>hand(`${D.name||'围巾'}要买的线\n${w.each.map(({c,g})=>`${yarnName(c).replace('另一种线','自己挑的颜色 '+c)}：约 ${g} 克（${Math.ceil(g/50)} 团）`).join('\n')}\n${w.kind}；${w.tools}。同色买同一个缸号。`,'复制好了。');row.append(b);el.append(row)}}
   if(tab==='now'){el.append(step('一共几针','st','针',1,2,400),step('织好了几行','done','行',1,0,9999),step('打算织到第几行','target','行',10,0,9999));if(PAT[D.pat].per||D.pat==='brioche')el.append(step('花样从第几行开始','from','行',1,1,9999))}
 }
+/* metres of yarn: measured fabrics of medium yarn take about 1050 m a square metre in plain knitting; other stitches take more or less */
+const TAKES={stock:1,garter:1.3,rib1:1.12,rib2:1.12,rib3:1.1,cable:1.4,brioche:1.65,check:1.05,twill:1.08,seed:1.15,moss2:1.1,mesh:.7},LINE=[[24,400,'细线','3 毫米'],[19,230,'中粗羊毛线','4 毫米'],[13,120,'粗线','6 毫米'],[0,60,'特粗线','10 毫米']];
+function wool(s){const from=mode==='on'?s.done+1:1,n=s.target-from+1;if(!(s.target>0)||n<1)return null;const g0=s.gs/EASE[s.pat][0],[,m100,kind,pin]=LINE.find(l=>g0>=l[0]),m=s.st/s.gs*.1*(1/s.gr*.1)*1050*TAKES[s.pat]*g0/22,by={};for(let r=from;r<=s.target;r++){const c=colourOf(s,r);by[c]=(by[c]||0)+m}
+  return{kind,tools:`${pin}棒针一副${s.pat==='cable'?'，麻花针一根':''}，缝线头的粗针一根`,each:s.cs.filter((c,i)=>by[c]&&s.cs.indexOf(c)===i).map(c=>({c,g:Math.max(10,Math.round(by[c]/m100*110/10)*10)}))}}
 const marks=()=>[...document.querySelectorAll('#pane .chip')].forEach((c,i)=>c.setAttribute('aria-pressed',D.w===SIZE[i][1]&&D.l===SIZE[i][2])),own=()=>{thick=null;document.querySelectorAll('#pane .chip').forEach(c=>c.setAttribute('aria-pressed',false))};
-function open(m){came=['knit','fin'].find(k=>!$(k).hidden)||'cover';mode=m;hold=0;slot=0;tab=m==='on'?'now':'look';if(S&&S.st){D={...D,pat:S.pat,cs:[...S.cs],style:S.style||'even',stripe:S.stripe||20,bg:S.bg||'',from:S.from||1,name:S.name||''};if(m==='on'){D.st=S.st;D.done=S.done;D.target=S.target||0;D.gs=S.gs||22;D.gr=S.gr||28}}if(m==='new'){if(!S)D.pat='cable';thick=1;gauge();D.done=0}$('nm').value=D.name;$('quit').hidden=m!=='on'||!(S&&S.st);show('studio')}
+function open(m,more=false){adding=more;came=['knit','fin'].find(k=>!$(k).hidden)||'cover';mode=m;hold=0;slot=0;tab=m==='on'?'now':'look';if(S&&S.st){D={...D,pat:S.pat,cs:[...S.cs],style:S.style||'even',stripe:S.stripe||20,bg:S.bg||'',from:S.from||1,name:S.name||''};if(more||m==='new')D.name='';if(m==='on'&&!more){D.st=S.st;D.done=S.done;D.target=S.target||0;D.gs=S.gs||22;D.gr=S.gr||28}if(more){D.done=0;D.target=0;D.from=1}}if(m==='new'){if(!S)D.pat='cable';thick=1;gauge();D.done=0}$('nm').value=D.name;$('quit').hidden=m!=='on'||more||!(S&&S.st);show('studio')}
 
 /* ===== knitting ===== */
 function pace(){const a=S.gaps||[];if(a.length<4)return 0;const b=[...a].sort((x,y)=>x-y);return b[b.length>>1]}
 function span(ms){const s=Math.round(ms/1000),m=Math.round(ms/60000);return s<600?`${s>=60?` ${Math.floor(s/60)} 分`:''} ${s%60} 秒`:m<60?` ${m} 分钟`:m<180?` ${Math.floor(m/60)} 小时${m%60>=5?` ${m%60} 分`:''}`:` ${Math.round(m/60)} 小时`}
 const SAY={k:['下针',n=>`${n} 针下针`],p:['上针',n=>`${n} 针上针`],x:['扭麻花',()=>'6 针扭麻花'],o:['空加针',()=>'空加 1 针'],t:['并针',()=>'2 针并 1 针'],b:['并针',()=>'并 1 针'],s:['挂线挑针',()=>'挂线挑 1 针']};
-const MARK={k:'<path d="M3.5 4 9 14 14.500 4"/>',p:'<path d="M3 11.500Q9 5.500 15 11.500"/>',x:'<path d="M14 3 4 15M4 3l3.600 4.300M10.400 10.700 14 15"/>',o:'<circle cx="9" cy="9" r="5.500"/>',t:'<path d="M3.500 15 9 4l5.500 11"/>',b:'<path d="M3.500 15 9 4l5.500 11"/>',s:'<path d="M4 15V8a5 5 0 0 1 10 0v7M2.500 5.500 15.500 2.500"/>'},mark=k=>`<svg viewBox="0 0 18 18" aria-hidden="true">${MARK[k]}</svg>`;
+const MARK={k:'<path d="M3.5 4 9 14 14.500 4"/>',p:'<path d="M3 11.500Q9 5.500 15 11.500"/>',x:'<path d="M14 3 4 15M4 3l3.600 4.300M10.400 10.700 14 15"/>',o:'<circle cx="9" cy="9" r="5.500"/>',t:'<path d="M3.500 15 9 4l5.500 11"/>',b:'<path d="M3.500 15 9 4l5.500 11"/>',s:'<path d="M4 15V8a5 5 0 0 1 10 0v7M2.500 5.500 15.500 2.500"/>',a:'<path d="M3 15.500c4-1 9-4 9-8.500a3.300 3.300 0 0 0-6.500 0c0 4.500 5 7.500 9.500 8.500"/>',c:'<path d="M2 13.500h14M3.500 13.500V8a2 2 0 0 1 4 0v5.500M10 13.500V8a2 2 0 0 1 4 0v5.500"/>',z:'<path d="M2.500 9c1.500-3.500 5-3.500 6.500 0s5 3.500 6.500 0c-1.500-3.500-5-3.500-6.500 0s-5 3.500-6.500 0"/>'},mark=k=>`<svg viewBox="0 0 18 18" aria-hidden="true">${MARK[k]}</svg>`;
 const place=r=>r-(S.from||1)+1,fits=r=>place(r)>=1&&PAT[S.pat].ok(S.st);
 /* every stitch of the row, in the order the hands meet them */
 function row(r){const p=PAT[S.pat],q=place(r),n=S.st;if(S.pat==='brioche')return Array.from({length:n},(_,i)=>i%2?'s':q===1?'k':'b');if(S.pat==='mesh')return['k',...Array.from({length:n-2},(_,i)=>i%2?'t':'o'),'k'];
@@ -577,22 +615,27 @@ const TEACH=__TEACH__,LESSON={
   o:['yo','空加针','故意多搭一圈线，留出一个小洞。',['把线从两根针中间拿到前面，往右针上一搭，就多了一针。','接着织下一针，搭线的地方会留一个小洞。']],
   t:['k2tog','并针','前面空加了一针，这里并掉一针，总数不变。',['右针一次插进左针上的前两个线圈。','像织下针一样绕线、拉出来、脱掉，两针就并成了一针。']],
   s:['slip','挂线挑针','挪过来，不织，搭一根线。',['线放到前面，右针从右往左，把下一个线圈直接挪过来，不织。','线从右针上面搭到后面去，和挪过来的线圈挨在一起，两根算一针。']],
+  a:['knot','打活结','它就是第一针。',['拿线绕一个圈，连着线团的那一边压在上面。','把连着线团的那一边，从圈里往上掏出来一段。','套到棒针上，两头一拉紧，第一针就有了。']],
+  c:['cast','起针','起够针数，再开始织第一行。',['把线扭成一个小圈，线要交叉着。','圈套到棒针上，轻轻一拉。','一个接一个套下去，套够针数就行。别拉太紧，不然第一行插不进针。']],
+  z:['bind','收针','织够长了，把线圈一个个收掉，围巾就不会散。',['先织 2 针下针。','左针挑起先织的那个线圈，就是蓝色这个，从橘色的上面套过去，放掉。','右针上剩 1 针。再织 1 针，再套过去，一直收到最后 1 针。剪断线，从这个线圈里穿过去，拉紧。']],
   b:['brk','并针','把上一行挪过来的那一针织掉。',['右针一次插进去：上一行挪过来的线圈，和搭在它上面的线。','像织下针一样织出来，两根就并成了一针。']]},
   TROUBLE=[['越织越宽，每行多出一针？','换下针、上针的时候，线要从两根针中间挪过去。要是从针上面绕过去，就会多搭一圈，下一行就多一针。'],['越织越紧，针插不进去？','线别拽，让它自己从手指上滑过来。线圈要套到针粗的地方，别在针尖上收紧。'],['换颜色、线用完了，怎么接？','在一行的开头换。旧线留一拃长剪断，新线也留一拃，直接拿新线往下织。织几针以后把两个线头系一下，最后藏进边里。'],['漏了一针，掉下去一串？','别慌，用钩针从最下面那个线圈开始，把一道道横线一格一格钩上来，再套回针上。'],['针掉出来了？','把线圈一个个套回去就行。套的时候，线圈右边那条腿在针的前面。']];
-const needs=()=>({garter:'k',cable:'kpx',brioche:'kbs',mesh:'kot'})[S?S.pat:D.pat]||'kp';
+const needs=p=>({garter:'k',cable:'kpx',brioche:'kbs',mesh:'kot'})[p]||'kp';
 function curve(a){let d=`M${a[0]}`;for(let i=0;i<a.length-1;i++){const p=a[i-1]||a[i],q=a[i],r=a[i+1],z=a[i+2]||r;d+=`C${[q[0]+(r[0]-p[0])/6,q[1]+(r[1]-p[1])/6]} ${[r[0]-(z[0]-q[0])/6,r[1]-(z[1]-q[1])/6]} ${r}`}return d}
 function arrow(k){const t=TEACH[k];if(!t||!t.arrow||t.arrow.length<2)return'';const a=t.arrow.map(([x,y])=>[+(x*120).toFixed(1),+(y*100).toFixed(1)]),e=a[a.length-1],b=a[a.length-2],w=Math.atan2(e[1]-b[1],e[0]-b[0]),h=q=>[(e[0]-4.6*Math.cos(w+q)).toFixed(1),(e[1]-4.6*Math.sin(w+q)).toFixed(1)];return`<svg viewBox="0 0 120 100" preserveAspectRatio="none"><path d="${curve(a)}" stroke="#fff" stroke-width="3.2" class="way" pathLength="1"/><path d="${curve(a)}" class="way" pathLength="1"/><path class="tip" d="M${h(.5)}L${e}L${h(-.5)}"/></svg>`}
 let reel=0;
 function lesson(){const el=$('lesson');clearInterval(reel);el.innerHTML='';el.scrollTop=0;const pic=k=>`photos/teach-${k}.webp?v=${PV}`,films=[];
   if(TEACH['vee-1']&&TEACH['bump-1'])el.insertAdjacentHTML('beforeend',`<section class="les"><h2>先认针</h2><p>看织片上，针下面那一个是什么样。</p><div class="pair"><div><img src="${pic('vee-1')}" alt="一个 V"><p>像 V，是下针。</p></div><div><img src="${pic('bump-1')}" alt="一道小横杠"><p>像小横杠，是上针。</p></div></div></section>`);
-  for(const k of needs()){const [f,name,see,say]=LESSON[k],box=make('section','les'),ok=say.every((_,i)=>TEACH[`${f}-${i+1}`]);box.innerHTML=`<h2>${mark(k)}${name}</h2><p>${see}</p>`;el.append(box);
+  const who=S&&S.st&&from!=='studio'?S:plan();if(__SWATCH__)el.insertAdjacentHTML('beforeend',`<section class="les"><h2>织得对不对</h2><p>${PAT[who.pat].n}织出来是这样的，拿你手上的比一比。</p><div class="pair"><div><img src="photos/swatch-${who.pat}-front.webp?v=${PV}" alt="正面"><p>正面</p></div><div><img src="photos/swatch-${who.pat}-back.webp?v=${PV}" alt="反面"><p>反面</p></div></div><p style="margin-top:10px">每织几行数一遍，一直是 ${who.st} 针，就没有多也没有漏。</p></section>`);
+  if(Object.keys(TEACH).length)el.insertAdjacentHTML('beforeend','<p class="key"><i style="background:#7d93a8"></i>正要织的那一针<i style="background:#e07a5f"></i>手里的线</p>');
+  for(const k of who===S&&S.done?[...needs(who.pat),'a','c','z']:['a','c',...needs(who.pat),'z']){const [f,name,see,say]=LESSON[k],box=make('section','les'),ok=say.every((_,i)=>TEACH[`${f}-${i+1}`]);box.innerHTML=`<h2>${mark(k)}${name}</h2><p>${see}</p>`;el.append(box);
     if(!ok){box.insertAdjacentHTML('beforeend',`<ol>${say.map(t=>`<li>${t}</li>`).join('')}</ol>`);continue}
     const film=make('button','film'),cap=make('div','cap'),pace=make('div','pace');film.setAttribute('aria-label','下一步');film.innerHTML=say.map((_,i)=>`<img alt="" src="${pic(`${f}-${i+1}`)}">`).join('')+'<span></span>';let at=0,run=true;
     const go=i=>{at=(i+say.length)%say.length;[...film.querySelectorAll('img')].forEach((m,j)=>m.classList.toggle('on',j===at));film.lastChild.innerHTML=arrow(`${f}-${at+1}`);cap.innerHTML=`<b>${at+1}</b><p>${say[at]}</p>`;[...pace.children].forEach((b,j)=>j<say.length&&b.setAttribute('aria-current',j===at))},hold=()=>{run=false;stop.textContent='自动放'};
     say.forEach((_,i)=>{const b=make('button');b.dataset.i=i+1;b.setAttribute('aria-label',`第 ${i+1} 步`);b.onclick=()=>{hold();go(i)};pace.append(b)});const stop=make('button','run','停一下');stop.onclick=()=>{run=!run;stop.textContent=run?'停一下':'自动放';if(run)go(at+1)};pace.append(stop);film.onclick=()=>{hold();go(at+1)};box.append(film,cap,pace);go(0);films.push(()=>{const b=film.getBoundingClientRect();if(run&&b.bottom>80&&b.top<innerHeight-120)go(at+1)})}
   el.insertAdjacentHTML('beforeend',`<section class="les"><h2>老出错？</h2><dl>${TROUBLE.map(([q,a])=>`<dt>${q}</dt><dd>${a}</dd>`).join('')}</dl></section>`);
   if(!calm())reel=setInterval(()=>$('teach').hidden?clearInterval(reel):films.forEach(f=>f()),3400)}
-function learn(){from=['knit','studio'].find(k=>!$(k).hidden)||'cover';show('teach');lesson()}
+function learn(){from=['knit','studio'].find(k=>!$(k).hidden)||'cover';lesson();show('teach')}
 function repeat(r){const p=PAT[S.pat];return p.per&&fits(r)?`一组 ${p.per} 行，第 ${(place(r)-1)%p.per+1} 行`:''}
 const lerp=(a,b,p)=>a+(b-a)*p;
 function scene(p=1){
@@ -624,7 +667,7 @@ function paint(play){
   if(play){if(!calm())$('num').animate([{transform:'translateY(16px)',opacity:0},{transform:'none',opacity:1}],{duration:260,easing:'cubic-bezier(.22,.8,.26,1)'});tween(420,scene)}else{cancelAnimationFrame(raf);scene()}}
 function speak(){if(!S.voice||!window.speechSynthesis)return;const r=S.done+1,turn=r>1&&colourOf(S,r)!==colourOf(S,r-1),u=new SpeechSynthesisUtterance(`第${r}行。${turn?'换'+yarnName(colourOf(S,r))+'。':''}${aloud(howNow(r))}`);u.lang='zh-CN';speechSynthesis.cancel();speechSynthesis.speak(u)}
 async function stayOn(){try{if(navigator.wakeLock&&!$('knit').hidden)lock=await navigator.wakeLock.request('screen')}catch(e){}}
-function question(t,p,yes,no,onYes,onNo,n){$('askT').textContent=t;$('askP').textContent=p||'';$('askP').hidden=!p;$('yes').textContent=yes;$('no').textContent=no;$('askN').hidden=n==null;if(n!=null)$('askN').value=n;asking=onYes;cancel=onNo||null;$('ask').hidden=$('veil').hidden=false;(n!=null?$('askN'):$('yes')).focus({preventScroll:true})}
+function question(t,p,yes,no,onYes,onNo,n){$('askT').textContent=t;$('askP').textContent=p||'';$('askP').hidden=!p;$('yes').textContent=yes;$('no').textContent=no;$('askN').hidden=typeof n!=='number';if(typeof n==='number')$('askN').value=n;$('askL').hidden=n!=='paste';$('askL').value='';asking=onYes;cancel=onNo||null;$('ask').hidden=$('veil').hidden=false;(n==='paste'?$('askL'):n!=null?$('askN'):$('yes')).focus({preventScroll:true})}
 function shut(f){$('ask').hidden=$('veil').hidden=true;asking=cancel=null;f&&f()}
 function done(){
   if(!$('ask').hidden)return;const t=Date.now(),gap=S.last?t-S.last:0,usual=pace();
@@ -640,10 +683,9 @@ function done(){
 
 /* ===== wiring ===== */
 let came='cover';
-const fresh=()=>S&&S.done>9&&S.done!==S.target?question('开始新围巾？',`这条已经织了 ${S.done} 行，开始新的，它的进度就没了。`,'先不了','开始新的',null,()=>open('new')):open('new');
-document.querySelector('[data-mode=on]').onclick=()=>S&&S.st?show('knit'):open('on');document.querySelector('[data-mode=new]').onclick=fresh;$('top').onclick=()=>show('cover');$('flip').onclick=()=>{flat=!flat;look(true)};$('big').onclick=()=>gallery(plan());$('finPics').onclick=()=>gallery(S);$('shut').onclick=()=>show(from);$('howto').onclick=learn;$('teachOff').onclick=()=>show(from);$('quit').onclick=drop;$('drop').onclick=()=>{if(S&&S.st)return drop();S=was();if(S){save();localStorage.removeItem(KEY+'-old')}show('cover')};
+document.querySelector('[data-mode=on]').onclick=()=>S&&S.st?show(over(S)?'fin':'knit'):open('on');document.querySelector('[data-mode=new]').onclick=()=>open('new');$('top').onclick=()=>show('cover');$('flip').onclick=()=>{flat=!flat;look(true)};$('big').onclick=()=>gallery(plan());$('finPics').onclick=()=>gallery(S);$('shut').onclick=()=>show(from);$('howto').onclick=$('how2').onclick=learn;$('teachOff').onclick=()=>show(from);$('quit').onclick=drop;$('drop').onclick=()=>was()?undrop():drop();$('copy').onclick=copy;
 $('nm').oninput=()=>D.name=$('nm').value.trim();$('nm').onkeydown=e=>e.key==='Enter'&&$('nm').blur();
-$('go').onclick=()=>{const keepIt=mode==='on'&&S?{gaps:S.gaps,total:S.total,born:S.born}:{};S={...plan(),...keepIt,voice:S&&S.voice,last:0,sit:0};S.born=S.born||Date.now();save();show('knit')};
+$('go').onclick=()=>{const keepIt=mode==='on'&&S&&!adding?{gaps:S.gaps,total:S.total,born:S.born}:{};S={...plan(),...keepIt,voice:S&&S.voice,last:0,sit:0};S.born=S.born||Date.now();save();show('knit')};
 $('back').onclick=()=>show(came);
 $('menu').onclick=()=>open('on');
 $('yes').onclick=()=>shut(asking);$('no').onclick=()=>shut(cancel);$('veil').onclick=()=>shut();
@@ -653,12 +695,13 @@ $('jump').onclick=()=>question('现在织第几行？','','改好了','不改',(
 $('finNew').onclick=()=>open('new');$('finMore').onclick=()=>{S.target=0;save();show('knit')};
 const again=()=>{if(!$('knit').hidden){dress(S.cs[0],S.bg);paint()}if(!$('cover').hidden)home();if(!$('studio').hidden){dress(D.cs[0],D.bg);pane();look()}if(!$('fin').hidden){dress(S.cs[0],S.bg);finish()}};
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(again,60)});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',again);
+addEventListener('keydown',e=>{if($('knit').hidden||!$('ask').hidden||e.repeat||/INPUT|TEXTAREA/.test(e.target.tagName))return;const go=['PageDown','ArrowRight','ArrowDown'].includes(e.key)||([' ','Enter'].includes(e.key)&&e.target.tagName!=='BUTTON'),no=['PageUp','ArrowLeft','ArrowUp'].includes(e.key);if(go||no){e.preventDefault();$(go?'tap':'undo').click()}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)stayOn()});
 /* her progress is kept by the copy on the home screen, so say that first */
 if(location.protocol==='https:'&&!navigator.standalone&&!matchMedia('(display-mode:standalone)').matches){$('home').hidden=false;$('home').textContent=/MicroMessenger/i.test(navigator.userAgent)?'微信里存不住进度。先点右上角的 ···，选用浏览器打开。':'先把它放到桌面：点「分享」，选「添加到主屏幕」。以后从桌面打开，才记得住织到哪儿。'}
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='new'&&performance.now()<15000&&!sessionStorage.fresh){sessionStorage.fresh=1;location.reload()}})}
 if(navigator.standalone||matchMedia('(display-mode:standalone)').matches)setTimeout(async()=>{for(const k of Object.keys(ROWS))for(const f of [`${k}.jpg`,...Object.keys(ROWS[k]).filter(p=>p!=='size').flatMap(p=>[`${k}-${p}.webp`,`${k}-${p}-r.webp`])])try{await fetch(`photos/${f}?v=${PV}`)}catch(e){return}},8000);
-(document.fonts&&document.fonts.load?document.fonts.load('600 20px Song','围巾'):Promise.resolve()).catch(()=>{}).then(()=>show('cover'));
+(document.fonts&&document.fonts.load?document.fonts.load('600 20px Song','围巾'):Promise.resolve()).catch(()=>{}).then(()=>{show('cover');if(/keep=/.test(location.hash)){const h=location.hash;history.replaceState(null,'',location.pathname);restore(h)}});
 </script>
 </body>
 </html>

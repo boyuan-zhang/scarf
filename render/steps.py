@@ -114,7 +114,7 @@ def knit4():
     loop = [*a, V(X0 - 1.6, y - .6 * H, 0), V(-7.8, y + .0 * H, -.4), V(-11.0, L.at(-11)[1] - 4.8, -3.6), L.back(-11.7), L.over(-10.4, -2.2), L.over(-7.4, 1.4), V(-3.2, L.at(-3.2)[1] + 4.0, 3.9), L.front(.8, .4), V(2.7, L.at(2.7)[1] - 5.4, 4.6), V(2.2, y + .22 * H, 2.4), V(X0 + 1.5, y - .6 * H, .3), *b]
     Y += grey_top(c, loop); e = c.end_left(6, 5); q = lambda x: R_.at(x)
     p = [e + V(.9, -.25, .3), e, V(3.4, -18.0, -6.5), V(.2, -14.4, -6.0), V(-1.6, -10.6, -2.4), V(-1.5, -7.0, 4.4), V(.8, -2.2, 9.6), q(3.4) + V(0, -3.9, 4.6), q(3.8) + V(0, .4, RW), q(2.3) + V(0, 4.3, 2.4), q(.2) + V(0, 4.7, -1.4), q(-2.2) + V(0, .8, -RW), V(-4.6, -1.6, 6.6), V(-6.9, -6.6, 4.4), V(-7.2, -9.8, -1.4), V(-4.6, -12.0, -6.4), V(1.5, -7, -9.8), V(7.0, 5, -9), V(12.5, 18, -6.5), V(19, 32, -4)]
-    Y.append((smooth(p), CORAL)); return dict(note=(2.4, 9), needles=[L, R_], yarns=Y, arrow=[(-9.5, -11.0), (-16, -13.0), (-24, -15.4)])
+    Y.append((smooth(p), CORAL)); return dict(note=(2.4, 9), needles=[L, R_], yarns=Y, arrow=[(-10.9, 6.3), (-5.3, 15.2), (4.0, 17.8), (13.2, 13.4), (15.7, 3.3)])
 
 @step('knit', 5)
 def knit5():
@@ -151,7 +151,7 @@ def purl4():
     loop = [*a, V(X0 - 1.4, y - .6 * H, -.8), V(-7.4, y + .0 * H, -2.8), V(-10.8, L.at(-10.8)[1] - 4.6, -4.6), L.back(-11.4), L.over(-10.2, -2.2), L.over(-7.6, 1.2), V(-4.2, L.at(-4.2)[1] + 3.6, 3.9), L.front(-1.2, .2), V(.4, L.at(.4)[1] - 5.6, 4.0), V(.4, y + .15 * H, .4), V(X0 + 1.2, y - .6 * H, -.6), *b]
     Y += grey_top(c, loop); e = c.end_left(6, 5); q = lambda x: R_.at(x)
     p = [e + V(.9, -.25, -.3), e, V(3.6, -15.6, 6.4), V(-.6, -11.6, 9.0), V(-3.8, -9.0, 6.6), V(-4.6, -6.8, .4), V(-3.0, -3.0, -5.6), q(1.4) + V(0, -4.4, 4.8), q(3.0) + V(0, .2, RW), q(1.8) + V(0, 4.3, 2.2), q(-.2) + V(0, 4.7, -1.8), q(-2.4) + V(0, .8, -RW), V(-5.0, -1.0, -11.5), V(-7.4, -5.8, -4.6), V(-7.8, -8.8, 1.4), V(-9.0, -9.6, 7.6), V(-13.5, -6.0, 10.4), V(-19, 2, 11), V(-24, 14, 9), V(-29, 32, 6)]
-    Y.append((smooth(p), CORAL)); return dict(note=(2.0, 11), needles=[L, R_], yarns=Y, arrow=[(-9.5, -14.0), (-16, -15.5), (-24, -17.5)])
+    Y.append((smooth(p), CORAL)); return dict(note=(2.0, 11), needles=[L, R_], yarns=Y, arrow=[(-6.7, 7.2), (-3.1, 15.2), (4.7, 17.5), (12.5, 14.0), (15.7, 5.1)])
 
 @step('purl', 5)
 def purl5():
@@ -237,7 +237,7 @@ def cable2():
     f = Free(X, Y, Z, np.tile(CS, (CR, 1)), CW); g = part(f, [0, 1, 2, 3, 4, 8, 9]); T = []
     for r in range(0, LIVE): T += strands([(f.loop(r, c), CREAM) for c in range(10)])
     T += strands([(f.on_needle(LIVE, c, L), CREAM) for c in (0, 1)] + [(f.loop(LIVE, c), CREAM) for c in (2, 3, 4)]); T += strands(coloured(f.on_needle(LIVE, 5, N), left=True, m=3) + [(f.on_needle(LIVE, 6, N), GREY)] + coloured(f.on_needle(LIVE, 7, N), right=True, m=3) + [(f.loop(LIVE, c), CREAM) for c in (8, 9)]); T += strands([(g.on_needle(LIVE + 1, c, R_), CREAM) for c in (5, 6)])
-    new = np.vstack([g.on_needle(LIVE + 1, c, R_) for c in (2, 3, 4)]); tail = np.array([V(-10, 38, -5), V(-13, 26, -7), V(-16, 13, -9), V(-17, 0, -10), V(-14.5, -12, -8)]); T.append((smooth(np.vstack([tail, new])), CORAL)); return dict(needles=[L, R_, N], yarns=T, frame=CF, note=(9, 11), arrow=[(-14, 9.5), (-11, 1), (-5, -11), (1.5, -15.5), (6.5, -9), (8, 1)])
+    new = np.vstack([g.on_needle(LIVE + 1, c, R_) for c in (2, 3, 4)]); tail = np.array([V(-10, 38, -5), V(-13, 26, -7), V(-16, 13, -9), V(-17, 0, -10), V(-14.5, -12, -8)]); T.append((smooth(np.vstack([tail, new])), CORAL)); return dict(needles=[L, R_, N], yarns=T, frame=CF, note=(9, 11), arrow=[(-14.6, 11.7), (-7.5, 19.1), (5.6, 21.5), (16.9, 16.8), (20.3, 1.9)])
 def crossing(X, Z, rows, dx=3 * CW, lift=4.6, draw=8.0):
     """cols 5-7 go left in front, cols 2-4 go right behind; rows: how far along the crossing each row is"""
     k = np.asarray(rows, float); e = k * k * (3 - 2 * k); h = np.sin(np.pi * k)
@@ -295,11 +295,12 @@ def k2tog2():
     L = Needle((-24, -5.5, 0), .29, 0., -14.5, -90); R_ = Needle((-5, 2.0, 5.5), -.26, .22, -16.0, 90); xs = np.array([-46., -35, -24, -13.2, -2.4, 10, 21, 32, 43]); X = np.tile(xs, (8, 1)); Y = np.zeros((8, 9)); Z = np.zeros((8, 9)); S = np.ones((8, 9))
     top = np.array([L.at(x)[1] if i < 3 else R_.at(x)[1] - B for i, x in enumerate(xs)]) - 10.6; top[3] = top[4] = R_.at(-5)[1] - B - 10.6; f_ = np.pad(top, 1, mode='edge'); f_ = (f_[:-2] + 2 * f_[1:-1] + f_[2:]) / 4
     for r in range(8): k = min(1, max(0, (5 - r) / 3)); Y[r] = top * (1 - k) + f_ * k + (r - 5) * B; Z[r] = np.where(xs > -20, R_.sz * (xs + 5) * .9 + 3.5, 0)
-    X[5, 3:5] = [-12.2, -3.2]; X[6, 3:5] = [-6.8, -4.4]; X[7] = X[6]; Z[6, 3] += 2.8; Z[5, 3] += .6; Z[6, 4] -= 1.4; f = Free(X, Y, Z, S); T = []
+    # the left one of the two leans over the right one and lies on top of it; the new stitch comes out in front of both
+    X[5, 3:5] = [-11.4, -3.0]; X[6, 3:5] = [-5.4, -4.4]; X[7] = X[6]; Z[6, 3] += 3.4; Z[5, 3] += 3.0; Z[4, 3] += .8; Z[5, 4] -= 1.6; Z[6, 4] -= 2.0; f = Free(X, Y, Z, S); Z2 = Z.copy(); Z2[6, 4] = Z[6, 3] + 1.2; f2 = Free(X, Y, Z2, S); T = []
     for r in range(0, 5): T += strands([(f.loop(r, c), CREAM) for c in range(9)])
     T += strands([(f.on_needle(5, c, L), CREAM) for c in (0, 1, 2)]); q = lambda c: [(f.loop(5, c)[:2], CREAM), (f.loop(5, c)[1:-1], GREY), (f.loop(5, c)[-2:], CREAM)]
     for c in (3, 4): T += [(smooth(P), col) for P, col in q(c)]
-    T += strands([(f.loop(5, c), CREAM) for c in range(5, 9)]); T += strands([(f.on_needle(6, c, R_), CREAM) for c in range(5, 9)]); new = f.on_needle(6, 4, R_, -4.6); e = new[0]
+    T += strands([(f.loop(5, c), CREAM) for c in range(5, 9)]); T += strands([(f.on_needle(6, c, R_), CREAM) for c in range(5, 9)]); new = f2.on_needle(6, 4, R_, -4.6); e = new[0]
     T.append((smooth(np.vstack([np.array([V(-9, 32, -4), V(-13, 21, -6), V(-15.5, 11, -8), V(-15.5, 1, -8.5), V(-13.5, -8, -6)]), new])), CORAL)); return dict(needles=[L, R_], yarns=T, frame=dict(cx=-4., cy=-9., w=76.), note=(-6, -8), arrow=None)
 
 def yo_fabric(gap, R_, L, live_left=5):

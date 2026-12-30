@@ -1,6 +1,6 @@
 # Real yarn for every stitch: each row is one strand that loops through the row below, spun from plies, with loose fibres.
 # Units: metres. Fabric coordinates: x across, y along the length, z out of the right side.
-import numpy as np
+import numpy as np, json, os
 
 TAU = 2 * np.pi
 def sm(a, b, x):
@@ -14,8 +14,7 @@ K = dict(
     brioche=lambda r, c, n: (c % 2 == 0) * 1,
     check=lambda r, c, n: (((c % 8) < 4) == (((r - 1) % 8) < 4)) * 1,
     twill=lambda r, c, n: ((((c - ((r - 1) % 8) // 2) % 4) + 4) % 4 < 2) * 1,
-    seed=lambda r, c, n: (r + c) % 2, moss2=lambda r, c, n: ((c % 2 == 0) == ((r - 1) % 4 < 2)) * 1,
-    mesh=lambda r, c, n: np.where((c == 0) | (c == n - 1), 1, np.where((c + r) % 2 == 1, 2, 1)))
+    seed=lambda r, c, n: (r + c) % 2, moss2=lambda r, c, n: ((c % 4 < 2) == ((r - 1) % 4 < 2)) * 1)
 
 # how each fabric relaxes: stitches and rows per 10 cm (medium yarn), loop height in rows, depth, width share of purl columns, rib depth
 FAB = dict(
@@ -23,10 +22,11 @@ FAB = dict(
     rib1=dict(sts=26, rows=29, H=1.02, D=1.0, pw=.62, rz=1.15), rib2=dict(sts=26, rows=29, H=1.02, D=1.0, pw=.72, rz=1.2), rib3=dict(sts=25, rows=29, H=1.02, D=1.0, pw=.8, rz=1.2),
     cable=dict(sts=27, rows=30, H=1.02, D=1.0, pw=.80, rz=.9), brioche=dict(sts=19, rows=22, H=1.02, D=1.05, pw=.5, rz=1.75),
     check=dict(sts=22, rows=31, H=1.08, D=1.05, rz=.42), twill=dict(sts=25, rows=29, H=1.02, D=1.0, rz=.75), seed=dict(sts=21, rows=36, H=1.22, D=1.15),
-    moss2=dict(sts=22, rows=32, H=1.12, D=1.1), mesh=dict(sts=15.5, rows=20, H=.98, D=.95, A=.27))
+    moss2=dict(sts=22, rows=32, H=1.12, D=1.1, rz=.34), mesh=dict(sts=15.5, rows=20))
 
 def fabric(pat, n, R, sts=None, rows=None, m=20, seed=5, r0=1, wob=1.0):
     """yarn centre lines in fabric space -> dict(x, y, z [R, n*m+1], row, rho). Rows are r0 .. r0+R-1."""
+    if pat == 'mesh': return openwork(n, R, .1 / (sts or FAB[pat]['sts']), .1 / (rows or FAB[pat]['rows']), seed, r0, wob)
     f = FAB[pat]; a = .1 / (sts or f['sts']); b = .1 / (rows or f['rows']); g = np.random.default_rng(seed); rho = f.get('rho', .262) * .1 / 22 * (22 / (sts or f['sts'])) ** .35
     if pat == 'brioche': rho *= 1.22
     H, D = f['H'] * b, f['D'] * rho; r = np.arange(R + 2)[:, None] + r0; c = np.arange(n)[None, :]
@@ -64,9 +64,6 @@ def fabric(pat, n, R, sts=None, rows=None, m=20, seed=5, r0=1, wob=1.0):
     ly = -np.cos(t); low = np.where(np.cos(t) > 0, 1., 0.)
     Hs = H * (1 + hand[:, :, None]); y = ly * Hs
     lx = np.broadcast_to(lx, (R, n, m)).copy()
-    if pat == 'mesh':
-        yo = (k[:R] == 2)[:, :, None]; inner = np.zeros((R, n, 1)); inner[:, 1:-1] = 1; k2 = (1 - yo) * inner; up = (1 + ly) / 2
-        y = np.where(yo & (low > 0), y * .06, y); lx = np.where(yo, lx * 1.0 + up * .10, lx * np.where(inner > 0, .62, .9)) + k2 * (.52 * (1 - up) - .10 * up)
     row = np.arange(R)[:, None, None]; yy = row + y / b                     # continuous row coordinate
     cc = np.arange(n)[None, :, None] + lx + .5                              # continuous column coordinate (centre = +.5)
     # take the position from the nearest columns, blended, so crossing columns carry their loops with them
@@ -89,8 +86,27 @@ def fabric(pat, n, R, sts=None, rows=None, m=20, seed=5, r0=1, wob=1.0):
         y2 = np.arange(R)[:, None] * b + up * H * .62 + .5 * b; z2 = np.broadcast_to(-rho * .95 + up * rho * .25, y2.shape); out['tuck'] = (np.broadcast_to(x2, y2.shape), y2, z2)
     return out
 
+def openwork(n, R, a, b, seed, r0, wob):
+    """yarn over, two together, on every row, one plain stitch at each edge. The repeat was relaxed in cell.py; front rows are
+    worked right to left, and a back row is the same row turned round, which is why the two sides look alike."""
+    c = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'cell.json'))); u = np.array(c['p']); W, B = c['W'], c['B']; g = np.random.default_rng(seed); m = (n - 2) // 2; rho = 2 * a / W; width = n * a; cy = u[:, 1].mean()
+    foot = int(np.argmin(np.where(np.arange(len(u)) > len(u) * .45, u[:, 1], 99))); loop = u[foot - 5:]; first = u[:14]       # the two-together alone, from behind to its left leg; the left foot of the stitch before
+    S = np.array([2 * a / W, b / B, rho]); xs = (2 * np.arange(m) + 2) * a; xl, xr = .66 * a, width - .66 * a; q = [loop * S + [xr, 0, 0]]
+    for j in range(m - 1, -1, -1):
+        p = u * S; gap = (xr if j == m - 1 else xs[j + 1]) - xs[j]; k = np.clip((u[:, 0] - 3.2) / (W - 1.3 - 3.2), 0, 1) * np.where(np.arange(len(u)) < foot, 1, 0); p[:, 0] += k * (gap - 2 * a); q.append(p + [xs[j], 0, 0])
+    q += [first * S + [xs[0] - 2 * a, 0, 0], loop * S + [xl, 0, 0], first[:11] * S + [xl - 2 * a, 0, 0]]; C = np.vstack(q); C[:, 1] -= cy * b / B; keep = np.concatenate([[True], np.linalg.norm(np.diff(C, axis=0), axis=1) > 1e-7]); C = C[keep]
+    for _ in range(2): C[1:-1] = (C[:-2] + 2 * C[1:-1] + C[2:]) / 4
+    d = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(C, axis=0), axis=1))]); P = int(d[-1] / (rho * .62)); s = np.linspace(0, d[-1], P); C = np.stack([np.interp(s, d, C[:, i]) for i in range(3)], 1); rows, ph = [], g.uniform(0, 6.28, 6)
+    def lay(i, turned):
+        p = C * [-1, 1, -1] + [width, 0, 0] if turned else C.copy(); p[:, 1] += i * b; X, Yw = p[:, 0] * 1000, p[:, 1] * 1000
+        p[:, 1] += wob * b * (.12 * np.sin(X / 21 + ph[0] + Yw / 47) + .08 * np.sin(X / 9.1 + ph[1] - Yw / 25)); p[:, 0] += wob * a * (.10 * np.sin(Yw / 17 + ph[2]) + .07 * np.sin(Yw / 6.7 + X / 31 + ph[3])); return p
+    for i in range(R):
+        p, z = lay(i, (i + r0) % 2 == 0), lay(i + 1, (i + 1 + r0) % 2 == 0); e, f = p[-1], z[0]; side = -1 if (i + r0) % 2 else 1; t = np.linspace(0, 1, 9)[1:-1, None]; arc = e * (1 - t) + f * t; arc[:, 0] += side * np.sin(np.pi * t[:, 0]) * rho * 1.3; rows.append(np.vstack([p, arc]))
+    return dict(path=np.array(rows), row=np.arange(R) + r0, rho=rho, W=width, L=R * b, a=a, b=b, n=n, R=R)
+
 def strands(fab):
     """rows (and tucks) joined with their edge turns -> list of (pts [S, P, 3], row [S])"""
+    if 'path' in fab: return [(fab['path'], fab['row'])]
     ex, ey, ez = fab['turn']; R = fab['R']; body = np.stack([fab['x'], fab['y'], fab['z']], 2); arc = np.stack([ex, ey, ez], 2); rows = []
     for i in range(R):
         right = i % 2 == 0; rows.append(np.concatenate([body[i], arc[i]]) if right else np.concatenate([arc[i][::-1], body[i]]))

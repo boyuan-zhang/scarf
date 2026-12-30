@@ -8,7 +8,7 @@ OUTP = sys.argv[1]; pats = sys.argv[2:] or list(Y.FAB); OAT = np.array([.80, .70
 def srgb(x): x = np.clip(x, 0, 1); return np.where(x <= .0031308, 12.92 * x, 1.055 * np.maximum(x, 1e-9) ** (1 / 2.4) - .055)
 for p in pats:
     for side in ('front', 'back'):
-        t0 = time.time(); sc = L.start(720, 720, 96); wool = Wool(); wool.DOWN = 2300; S_ = .058; near = dict(rib1=2, rib2=4, rib3=6, cable=8, brioche=2, check=8, twill=4, moss2=2, mesh=2).get(p, 1); f = Y.FAB[p]; n = max(near * 2, int(math.ceil(.078 * f['sts'] / .1 / near)) * near); n += (1 - n % 2 if p == 'seed' else 0) + (8 if p == 'cable' else 0); R = int(.084 * f['rows'] / .1); fab = Y.fabric(p, n, R, seed=4); W, H = fab['W'], fab['L']
+        t0 = time.time(); sc = L.start(720, 720, 96); wool = Wool(); wool.DOWN = 2300; S_ = .058; near = dict(rib1=2, rib2=4, rib3=6, cable=8, brioche=2, check=8, twill=4, moss2=4, mesh=2).get(p, 1); f = Y.FAB[p]; n = max(near * 2, int(math.ceil(.078 * f['sts'] / .1 / near)) * near); n += (1 - n % 2 if p == 'seed' else 0) + (8 if p == 'cable' else 0); R = int(.084 * f['rows'] / .1); fab = Y.fabric(p, n, R, seed=4); W, H = fab['W'], fab['L']
         for k, (P, row) in enumerate(Y.strands(fab)):
             q = P - np.array([W / 2, H / 2, 0]); q[..., 2] += .0022 * np.sin(q[..., 0] * 60 + 1) * np.sin(q[..., 1] * 45)
             if side == 'back': q = q * np.array([-1, 1, -1])

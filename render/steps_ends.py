@@ -12,13 +12,15 @@ def knot2():
 @step('knot', 3)
 def knot3():
     N = Needle((0, 7.0, 0), -.10, .0, -27.0, 90); y = N.at(0)[1]
-    p = [V(-15, -52, 1), V(-10, -34, 1.5), V(-7.0, -17.5, 2.6), V(-3.0, -10.6, 5.6), V(3.4, -8.8, 5.4), V(6.0, -9.2, .6), V(1.6, -9.6, -5.2), V(-4.2, -12.2, -3.4), V(-3.8, -13.6, .6), V(-1.9, -8.6, 1.0), V(-3.2, -2.0, -2.2), V(-3.6, y, -RW), V(-.8, y + RW, -.6), V(2.6, y + 3.4, 3.6), V(3.4, y - 1.0, RW), V(2.6, -3.2, 2.2), V(1.8, -9.6, .6), V(3.6, -15.6, -1.6), V(8.5, -24, -2), V(20, -34, -2), V(44, -40, -2), V(80, -42, -2)]
+    # tail, once round both legs, over the tail, behind that band and up: the loop; and down again behind the band to the ball
+    p = [V(-19, -52, 1), V(-15, -36, 1.2), V(-11.0, -23, 1.8), V(-6.0, -13.4, 4.4), V(0, -9.8, 6.2), V(5.4, -7.4, 5.0), V(7.8, -5.6, .4), V(4.4, -4.8, -4.8), V(-1.6, -5.4, -5.8), V(-7.0, -7.4, -3.4), V(-10.2, -11.2, 2.4), V(-8.2, -15.6, 7.4), V(-3.4, -18.4, 6.6), V(.2, -17.2, 2.4), V(-.4, -13.4, .4), V(-1.5, -8.6, -.2), V(-2.8, -2.0, -2.0), V(-3.6, y, -RW), V(-.8, y + RW, -.6), V(2.6, y + 3.4, 3.6), V(3.6, y - 1.0, RW), V(3.4, -2.8, 2.0), V(3.2, -8.8, .4), V(4.6, -15.6, -1.2), V(9.5, -24, -2), V(20, -34, -2), V(44, -40, -2), V(80, -42, -2)]
     return dict(needles=[N], yarns=[(smooth(p), CORAL)], frame=dict(cx=0, cy=-9., w=76.), note=None, arrow=None)
 
 # ---------------------------------------------------------------- casting on: one twisted loop after another
 def eloop(N, x, loose=1.):
-    """a half hitch on the needle, from its right foot to its left foot; the leaving end crosses in front"""
-    y = N.at(x)[1]; f = y - 9.4 * loose; k = loose; return [V(x + 4.6 * k, f - .2, -.8), V(x - .4 * k, f - 1.9, -2.3), V(x - 3.7 * k, f + 2.0, -3.6), V(x - 3.7 * k, y - .4, -RW * (.6 + .4 * k)), V(x - .9 * k, y + RW * (.7 + .3 * k), -.4), V(x + 2.7 * k, y + 2.6, RW * .75), V(x + 3.2 * k, y - 1.6, RW * (.6 + .4 * k)), V(x + 2.6 * k, f + 2.6, 3.9), V(x - .6 * k, f - 1.3, 3.0), V(x - 4.4 * k, f - .8, .6)]
+    """a half hitch on the needle, from its right foot to its left foot. The strand that comes from the needle crosses in
+    front of the leaving end: that is what locks the loop. The other way round it only lies on the needle and falls off."""
+    y = N.at(x)[1]; f = y - 9.4 * loose; k = loose; return [V(x + 4.6 * k, f - .4, .6), V(x + .6 * k, f - 1.6, 2.9), V(x - 3.2 * k, f - .2, 2.2), V(x - 4.4 * k, f + 2.6, -1.2), V(x - 3.7 * k, y - .4, -RW * (.6 + .4 * k)), V(x - .9 * k, y + RW * (.7 + .3 * k), -.4), V(x + 2.7 * k, y + 2.6, RW * .75), V(x + 3.4 * k, y - 1.6, RW * (.6 + .4 * k)), V(x + 3.0 * k, f + 3.2, 3.0), V(x + 1.6 * k, f + .6, -.8), V(x - 1.0 * k, f - 1.2, -2.8), V(x - 4.6 * k, f - .9, -1.2)]
 def castrow(N, xs):
     p = []
     for x in xs: p += eloop(N, x)
@@ -39,16 +41,17 @@ def cast3():
     return dict(needles=[N], yarns=[(smooth(tail_down(47, N.at(47)[1] - 9.4) + q), CREAM), (smooth(p), CORAL)], frame=dict(cx=-1., cy=-3., w=100.), note=None, arrow=None)
 
 # ---------------------------------------------------------------- binding off
-def bound(c, r, k):
-    """a finished stitch laid over its left neighbour: the next link of the edge chain"""
-    a, b = c.ends(r, k); x, y = c.x[k], c.yc(r)[k] + .80 * H; z = c.z[k]; dx = c.x[k] - c.x[k - 1] if k else A
-    return np.vstack([a, np.array([V(x - .9, y - 1.5 * H, z + .2), V(x - 2.9, y - .55 * H, z - .8), V(x - 4.2, y + 1.6, z - 3.4), V(x - dx * .62, y + 3.2, z - 4.0), V(x - dx - 1.6, y + 2.6, z - 2.2), V(x - dx - 3.2, y + 1.2, z + 1.0), V(x - dx * .84, y + 1.5, z + 4.6), V(x - 4.6, y + .2, z + 5.2), V(x + .4, y - 1.9, z + 3.6), V(x + 2.0, y - .80 * H, z + 1.6), V(x + .9, y - 1.5 * H, z + .2)]), b])
+def bound(c, r, k, stands=False):
+    """a finished stitch laid over its left neighbour: the next link of the edge chain. stands: that neighbour is still on
+    the needle, so the link has to pass in front of both its legs and behind it"""
+    a, b = c.ends(r, k); f = np.array([5.0, 9.6, 8.6, 4.6]) if stands else np.array([1.0, 4.6, 5.2, 3.6]); g = 1. if stands else 0.; x, y = c.x[k], c.yc(r)[k] + .80 * H; z = c.z[k]; dx = c.x[k] - c.x[k - 1] if k else A
+    return np.vstack([a, np.array([V(x - .9, y - 1.5 * H, z + .2), V(x - 2.9, y - .55 * H, z - .8), V(x - 4.2, y + 1.6, z - 3.4 - g), V(x - dx * .62, y + 3.2, z - 4.0 - g), V(x - dx - 1.6, y + 2.6, z - 2.2), V(x - dx - 3.2, y + 1.2, z + f[0]), V(x - dx * .84, y + 1.5, z + f[1]), V(x - 4.6, y + .2, z + f[2]), V(x + .4, y - 1.9, z + f[3]), V(x + 2.0, y - .80 * H, z + 1.6), V(x + .9, y - 1.5 * H, z + .2)]), b])
 def bindcloth(L, R_, xs, top):
     """columns on the left needle, then those that have just been knitted, then the finished edge"""
     off = Needle((0, top, 0), .0, .0, -200, 200); return Cloth([(x, L, 5) for x in xs[0]] + [(x, R_, 6) for x in xs[1]] + [(x, off, 6, 9.6) for x in xs[2]], 1, 6)
 def bindbase(L, R_, xs, top, own=(), blue=None):
     c = bindcloth(L, R_, xs, top); n0, n1 = len(xs[0]), len(xs[1]); tail = [(6, k) for k in range(n0 + n1, c.n)]; Y = c.build(skip=set(tail) | set(own)); 
-    for r, k in tail: Y.append((smooth(bound(c, r, k)), GREY if k == blue else CREAM))
+    for r, k in tail: Y.append((smooth(bound(c, r, k, k == n0 + n1)), GREY if k == blue else CREAM))
     return c, Y, n0
 def yarn_back(c, k, *q): e = c.end_left(6, k); return (smooth(tail_up(e, *q)), CORAL)
 @step('bind', 1)

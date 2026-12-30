@@ -169,7 +169,7 @@ class Surf:
 
 def stitches(pat, W):
     """how many stitches make this width, respecting the repeat"""
-    n = int(round(W * Y.FAB[pat]['sts'] / .1)); near = dict(rib1=2, rib2=4, rib3=6, cable=8, brioche=2, check=8, twill=4, moss2=2, mesh=2).get(pat, 1); n = max(near, int(round(n / near)) * near); return n + (1 - n % 2 if pat == 'seed' else 0)
+    n = int(round(W * Y.FAB[pat]['sts'] / .1)); near = dict(rib1=2, rib2=4, rib3=6, cable=8, brioche=2, check=8, twill=4, moss2=4, mesh=2).get(pat, 1); n = max(near, int(round(n / near)) * near); return n + (1 - n % 2 if pat == 'seed' else 0)
 
 def knit(wool, pat, surf, W, cam, per=70, seed=5, flip=False):
     """knit the whole scarf on the surface. Returns rows, and which places the camera sees"""

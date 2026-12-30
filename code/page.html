@@ -71,7 +71,7 @@ main{position:fixed;inset:0;max-width:560px;margin:0 auto;display:grid;grid-temp
 .mini small{display:block;font-size:13px;line-height:1.4;color:var(--soft)}
 .mini.add{padding:0 18px;font-size:15px;color:var(--soft);background:none;box-shadow:inset 0 0 0 1.4px var(--tint)}
 #tell{position:fixed;left:50%;top:calc(62px + env(safe-area-inset-top));transform:translateX(-50%);pointer-events:none;text-align:center;width:max-content;max-width:calc(100% - 48px);padding:13px 20px;border-radius:22px;background:var(--ink);color:var(--panel);font-size:15px;line-height:1.55;z-index:5;animation:in .25s}
-#askL{width:100%;border:0;background:var(--tint);border-radius:20px;font:14px/1.5 ui-sans-serif,system-ui;color:inherit;padding:14px 16px;margin-top:16px;outline:none;resize:none}
+#askL{width:100%;border:0;background:var(--tint);border-radius:20px;font:16px/1.6 ui-sans-serif,system-ui;color:inherit;padding:14px 16px;margin-top:16px;outline:none;resize:none}
 .link{height:44px;padding:0 14px;font-size:14px;color:var(--soft);text-decoration:underline;text-decoration-color:var(--tint);text-decoration-thickness:1.5px;text-underline-offset:6px}
 .card.main{background:var(--ink);color:var(--panel);order:-1}
 .card.main small{color:inherit;opacity:.72}
@@ -99,6 +99,7 @@ main{position:fixed;inset:0;max-width:560px;margin:0 auto;display:grid;grid-temp
 .seg [aria-pressed=true]{background:var(--tint);color:var(--ink);font-weight:500}
 .pat{width:92px;font-size:16px;line-height:1.25;color:var(--soft)}
 .pat canvas{width:92px;height:92px;border-radius:22px;margin-bottom:8px;transition:transform .25s var(--ease)}
+.own span{display:grid;place-items:center;width:92px;height:92px;border-radius:22px;margin-bottom:8px;background:var(--ground);font-family:var(--song);font-size:19px;color:var(--ink)}.own[aria-pressed=true] span{box-shadow:0 0 0 3px var(--panel),0 0 0 5.5px var(--ink)}
 .look{width:76px;font-size:14px;white-space:nowrap}
 .look canvas{width:76px;height:76px;border-radius:19px;margin-bottom:7px}
 .pat[aria-pressed=true]{color:var(--ink);font-weight:500}
@@ -163,6 +164,7 @@ main{position:fixed;inset:0;max-width:560px;margin:0 auto;display:grid;grid-temp
 .all{display:flex;align-items:center;gap:12px;padding-top:6px;font-family:var(--song);font-size:26px;letter-spacing:.03em}
 .all svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .say{padding-top:4px;font-size:17px;line-height:1.65}
+.say.long{font-size:15px;line-height:1.55;max-height:108px;overflow:auto;pointer-events:auto}
 .say small{display:block;font-size:14px;color:var(--soft)}
 #jump{display:flex;align-items:baseline;gap:6px;font-family:var(--song);font-weight:400;font-size:17px;color:var(--soft);white-space:nowrap;height:64px}
 #num{font-size:60px;line-height:62px;letter-spacing:-.03em;font-weight:400;color:var(--ink)}
@@ -201,6 +203,7 @@ main{position:fixed;inset:0;max-width:560px;margin:0 auto;display:grid;grid-temp
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
 .pair img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:20px;background:#efece6}
 .pair p{padding-top:8px;font-size:16px;line-height:1.6}
+.les .do{margin-top:14px;font-size:18px;line-height:1.75;color:var(--ink)}
 .les ol{margin-top:12px;padding-left:1.5em;font-size:17px;line-height:1.75}.les li+li{margin-top:6px}
 .les dt{margin-top:18px;font-size:17px;font-weight:500}.les dd{margin:4px 0 0;font-size:16px;line-height:1.8;color:var(--soft)}
 
@@ -265,13 +268,13 @@ main{position:fixed;inset:0;max-width:560px;margin:0 auto;display:grid;grid-temp
 </main>
 
 <main id="teach" hidden>
-  <div class="bar"><button id="teachOff">返回</button><h1>怎么织</h1><span></span></div>
+  <div class="bar"><button id="teachOff">返回</button><h1 id="teachT">怎么织</h1><span></span></div>
   <div id="lesson"></div>
 </main>
 
 <main id="fin" hidden>
   <div class="stage"><canvas id="c3" role="img" aria-label="织好的围巾"></canvas><canvas id="p3" class="photo" role="img" aria-label="织好的围巾，叠在桌上"></canvas><div class="peek"><button id="finPics">看成品照</button></div></div>
-  <div class="foot"><h1>织好了</h1><p id="story"></p><button class="pill" id="finNew">开始新围巾</button><button class="pill light" id="finMore">再织几行</button></div>
+  <div class="foot"><h1 id="finT">织好了</h1><p id="story"></p><button class="pill" id="finEnd">怎么收尾</button><button class="pill light" id="finDone">都收好了</button><button class="pill" id="finNew">开始新围巾</button><div class="links"><button id="finMore" class="link">还想长一点，再织几行</button></div></div>
 </main>
 
 <div id="veil" hidden></div>
@@ -341,7 +344,7 @@ const like=c=>{const a=rgb(c);return YARN.reduce((b,y)=>{const q=rgb(y[1]),d=(a[
 const pairs=c=>PAIR[like(c)].split('|').map(x=>x.split(' ').map(C));
 const SIZE=[['大人',20,160],['大人，长一点',25,185],['孩子',14,110],['围脖，接成圈',25,62],['披肩',50,180]];
 const THICK=[['细线，3 毫米针',26,34],['中粗，4 毫米针',22,28],['粗线，6 毫米针',14,20],['特粗，10 毫米针',9,12]];
-const EASE={garter:[.96,1.5],rib1:[1.1,1.03],rib2:[1.18,1.03],rib3:[1.13,1.03],brioche:[.82,1.43],seed:[.96,1.28],moss2:[1,1.15],check:[1,1.1],twill:[1.13,1.03],cable:[1.22,1.06],mesh:[.86,.93],stock:[1,1]};
+const EASE={garter:[.96,1.5],rib1:[1.1,1.03],rib2:[1.18,1.03],rib3:[1.13,1.03],brioche:[.82,1.43],seed:[.96,1.28],moss2:[1,1.15],check:[1,1.1],twill:[1.13,1.03],cable:[1.22,1.06],mesh:[.86,.93],stock:[1,1],own:[1,1]};
 const STYLE=[['一样宽','even'],['一宽几窄','thin'],['只在两头','ends'],['一段一段','block'],['宽窄随意','mix']];
 const near=(s,m,lo=m)=>Math.max(lo,Math.round(s/m)*m), ONE=()=>true, SEE=['照着织','下针织下针，上针织上针'];
 /* k: how the stitch looks from the front, c counted the way the hands meet it. 1 knit, 0 purl, 2 a hole. per: rows in one repeat. end: rows left over in the last repeat. tip: what to know when comparing or counting. */
@@ -360,6 +363,15 @@ const PAT={
   mesh:{n:'网眼',d:'一列列小洞，透光，两面一样，春秋戴。每一行都一样。',tip:'织好以后打湿、拉开、晾干，小洞才张得开。',fit:s=>near(s,2),ok:s=>s%2==0,how:()=>['空加1 并1','重复，头尾各1针下针'],k:(r,c,s)=>c==0||c==s.st-1?1:c%2?2:1},
   stock:{n:'平针',d:'一行全织下针，一行全织上针。边会往里卷，做围巾最好另加边。',fit:s=>s,ok:ONE,how:r=>r%2?['全部下针','这是正面']:['全部上针','这是反面'],k:()=>1}
 };
+/* her own stitch: one line of text for every row; it borrows the picture of plain knitting and stays out of every list */
+Object.defineProperty(PAT,'own',{value:{n:'自己写的花样',d:'',fit:s=>s,ok:ONE,how:()=>['',''],k:()=>1}});
+const skin=p=>p==='own'?'stock':p,safe=t=>String(t).replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
+/* reads what she types or pastes: a line a row, or "第3、5行：…", "双数行：…" the way patterns are usually written */
+function lines(t){const by={},seq=[];let even='',odd='';for(const l of String(t).split(/\n+/)){const x=l.trim();if(!x)continue;let m;
+    m=/^([^:：]{0,18}?)(双数|偶数|反面|单数|奇数|正面)行?(?:都|全部|一律)?织?\s*[:：]?\s*(.+)$/.exec(x);if(m&&(!/^第?\s*\d/.test(x)||/双数|偶数|单数|奇数|所有|以后/.test(m[1]+m[2]))){if(/双|偶|反/.test(m[2]))even=m[3];else odd=m[3];continue}
+    if(m=/^第?\s*(\d[\d\s、,，和\-~～—至到]*)\s*行?\s*(?:[（(][^）)]*[）)])?\s*(?:行)?\s*[:：.、)）]\s*(.+)$/.exec(x)||/^第\s*(\d[\d\s、,，和\-~～—至到]*)\s*行\s*(?:[（(][^）)]*[）)])?\s*(.+)$/.exec(x)){for(const p of m[1].split(/[、,，和\s]+/)){const [a,b]=p.split(/[\-~～—至到]+/).map(Number);if(a>0)for(let i=a;i<=Math.min(200,b||a);i++)by[i]=m[2].trim()}continue}
+    seq.push(x)}
+  let n=Math.max(0,...Object.keys(by).map(Number));if(!n&&seq.length&&!even&&!odd)return seq.slice(0,200).map(x=>x.slice(0,160));for(const x of seq)by[++n]=x;if(even&&n%2||!n&&(even||odd))n+=n?1:2;return Array.from({length:Math.min(n,200)},(_,i)=>(by[i+1]||((i+1)%2?odd:even)||'看着织：V 织下针，小横杠织上针').slice(0,160))}
 /* a scarf begun before these three were put right goes on the way it began */
 const OLD={brioche:{...PAT.brioche,k:(r,c)=>+(c%2==0)},twill:{...PAT.twill,k:(r,c)=>+(((c-Math.floor((r-1)%8/2))%4+4)%4<2)},moss2:{...PAT.moss2,ok:s=>s%2==0,k:(r,c)=>+((c%2==0)==((r-1)%4<2))}},RULE=s=>!s.v&&OLD[s.pat]||PAT[s.pat];
 
@@ -433,11 +445,11 @@ function knitRow(g,s,r,x,y,cw,ch){
 const FLAT=__FLAT__,GEAR={},LINE8=Float32Array.from({length:256},(_,i)=>{const v=i/255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4}),PRINT=Uint8Array.from({length:4097},(_,i)=>{const v=i/4096;return Math.min(255,255*(v<=.0031308?12.92*v:1.055*v**(1/2.4)-.055)+.5|0)}),DYE={};
 const dye=c=>DYE[c]||(DYE[c]=rgb(c).map(v=>LINE8[v])),tone=v=>PRINT[(v<.8?v:.8+.2*(1-Math.exp((.8-v)/.2)))*4096|0];
 async function pixels(name){const im=new Image();im.src=`photos/${name}.webp?v=__PV__`;await im.decode();const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);return{d:g.getImageData(0,0,c.width,c.height).data,w:c.width,h:c.height,im}}
-const readyFor=p=>!!(GEAR['flat-'+p]&&GEAR.needle&&GEAR.loops&&GEAR.ball);let patience=0;function gearUp(p){tile(p);rod();hoops();skein();return readyFor(p)||Date.now()>patience}
+const readyFor=p=>!!(GEAR['flat-'+skin(p)]&&GEAR.needle&&GEAR.loops&&GEAR.ball);let patience=0;function gearUp(p){tile(p);rod();hoops();skein();return readyFor(p)||Date.now()>patience}
 let fresher=0;function arrived(){clearTimeout(fresher);fresher=setTimeout(()=>{CL.clear();for(const k in BI)delete BI[k];if(!$('knit').hidden){if(readyFor(S.pat)||Date.now()>patience){cancelAnimationFrame(raf);scene()}}else if(!$('studio').hidden){keep(pane);if(flat)look()}else if(!$('cover').hidden&&BOX.list.length>1)home()},60)}
 function fetchGear(k,f){if(GEAR[k]!==undefined)return GEAR[k]||null;GEAR[k]=0;f().then(v=>{GEAR[k]=v;arrived()}).catch(()=>{GEAR[k]=0});return null}
 /* one tile of fabric, at full and at half size */
-const tile=p=>FLAT[p]?fetchGear('flat-'+p,async()=>{const [a,b]=await Promise.all([pixels('flat-'+p),pixels(`flat-${p}-r`)]),w=a.w,h=a.h/2,one=(q,W,H)=>{const L=new Uint8Array(W*H),A=new Uint8Array(W*H),I=new Uint8Array(W*H),J=new Uint8Array(W*H),T=new Uint8Array(W*H);for(let y=0;y<H;y++)for(let x=0;x<W;x++){let l=0,al=0;for(let j=0;j<q;j++)for(let i=0;i<q;i++){const k=((y*q+j)*w+x*q+i)*4;l+=a.d[k];al+=a.d[k+w*h*4]}const n=y*W+x,k=(y*q*w+x*q)*4;L[n]=l/q/q;A[n]=al/q/q;I[n]=b.d[k];J[n]=b.d[k+1];T[n]=b.d[k+2]}return{L,A,I,J,T,w:W,h:H,px:36/q}};return{f:FLAT[p],big:one(1,w,h),small:one(2,w>>1,h>>1)}}):null;
+const tile=p=>FLAT[p=skin(p)]?fetchGear('flat-'+p,async()=>{const [a,b]=await Promise.all([pixels('flat-'+p),pixels(`flat-${p}-r`)]),w=a.w,h=a.h/2,one=(q,W,H)=>{const L=new Uint8Array(W*H),A=new Uint8Array(W*H),I=new Uint8Array(W*H),J=new Uint8Array(W*H),T=new Uint8Array(W*H);for(let y=0;y<H;y++)for(let x=0;x<W;x++){let l=0,al=0;for(let j=0;j<q;j++)for(let i=0;i<q;i++){const k=((y*q+j)*w+x*q+i)*4;l+=a.d[k];al+=a.d[k+w*h*4]}const n=y*W+x,k=(y*q*w+x*q)*4;L[n]=l/q/q;A[n]=al/q/q;I[n]=b.d[k];J[n]=b.d[k+1];T[n]=b.d[k+2]}return{L,A,I,J,T,w:W,h:H,px:36/q}};return{f:FLAT[p],big:one(1,w,h),small:one(2,w>>1,h>>1)}}):null;
 function realCloth(s,top,n,cw,ch,whole,under=true){const Q=tile(s.pat);if(!Q)return null;const {cut:[l,m,r],rows,step}=Q.f,st=s.st;if(st<l+r)return null;const vis=rows/step,per=rows,t=cw*DPR()<=21||st*36*n*36*ch/cw>2.4e6?Q.small:Q.big,rp=t.h/vis/step,lip=.8,W=Math.round((st+2*lip)*t.px),low=whole&&under?.85:0,H=Math.max(1,Math.round((n+low)*rp)),o=new ImageData(W,H),d=o.data,HU=hues(s),K=HU.map(dye),hi=K.map(c=>.012*(1-(c[0]*.3+c[1]*.59+c[2]*.11)));
   const ux=new Int32Array(W);for(let x=0;x<W;x++){const q=x/t.px-lip,v=q<l?q:q>=st-r?l+m+q-(st-r):l+(q-l)%m;ux[x]=Math.min(t.w-1,Math.max(0,Math.round((v+1)*t.px)))}
   const from=s.from||1,look=new Int16Array(64);let was=-1,base=0,q1=0;
@@ -515,7 +527,8 @@ function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&!s.cs)s.
 /* several scarves at once; S is the one in her hands */
 function shelf(){try{const b=JSON.parse(localStorage.getItem('scarf3'));if(b&&Array.isArray(b.list)){for(const s of b.list)if(!s.done&&PAT[s.pat].ok(s.st))s.v=1;return b}}catch(e){}const s=load();return{list:s&&s.st?[{...s,born:s.born||Date.now()}]:[],at:0}}
 function save(){if(S&&S.st){S.born=S.born||Date.now();const i=BOX.list.findIndex(x=>x.born===S.born);if(i<0){BOX.list.unshift(S);BOX.at=0}else{BOX.list[i]=S;BOX.at=i}}try{localStorage.setItem('scarf3',JSON.stringify(BOX))}catch(e){}}
-const over=s=>s.target>0&&s.done>=s.target,where=s=>over(s)?'织好了':s.done?`织到第 ${s.done} 行了`:'刚起好针';
+const dayOf=()=>{const d=new Date();return`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`},today=s=>s.days&&s.days[dayOf()]||0,mark1=n=>{const k=dayOf(),v=today(S)+n;S.days={...S.days};if(v>0)S.days[k]=v;else delete S.days[k]};
+const over=s=>s.target>0&&s.done>=s.target,where=s=>over(s)?s.end?'织好了':'就差收针了':s.done?`织到第 ${s.done} 行了`:'刚起好针';
 let hush=0;function tell(t){const e=$('tell');e.textContent=t;e.hidden=false;clearTimeout(hush);hush=setTimeout(()=>e.hidden=true,3600)}
 const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 function tween(ms,f,end){cancelAnimationFrame(raf);if(calm()){f(1);end&&end();return}const t0=performance.now();(function go(t){const p=Math.min(1,Math.max(0,(t-t0)/ms));f(p);p<1?raf=requestAnimationFrame(go):end&&end()})(t0)}
@@ -530,7 +543,7 @@ function hang(cv,s,W0,opt={}){const [g,W,H]=fit(cv);if(!W||!H)return;const y=opt
   if(opt.needle!==false)needle(g,W,y,s,x,cw,colourOf(s,n));
   if(opt.tag){g.save();if(opt.p<1)g.globalAlpha=Math.max(0,opt.p*3-2);tag(g,x+cw*s.st-14,opt.end?y+12+n*ch-14:H-(opt.low||26),opt.tag[0],opt.tag[1],s.cs[0]);g.restore()}}
 function cover(p=1){const mine=S&&S.st,s=mine?{...S,done:0}:{pat:'cable',cs:FIRST.cs,style:'thin',stripe:26,st:40,gs:27,gr:31};hang($('c0'),s,26,{tag:[mine&&S.name||'手织'],low:62,p})}
-function home(){const mine=!!(S&&S.st),old=was();$('where').textContent=mine?over(S)?'看成品照':where(S):'手上有织了一半的';document.querySelector('[data-mode=on] b').textContent=mine&&over(S)?'织好的这条':'继续织';document.querySelector(`[data-mode=${mine?'on':'new'}]`).classList.add('main');document.querySelector(`[data-mode=${mine?'new':'on'}]`).classList.remove('main');
+function home(){const mine=!!(S&&S.st),old=was();$('where').textContent=mine?over(S)?S.end?'看成品照':'看看怎么收尾':where(S)+(today(S)?`，今天 ${today(S)} 行`:''):'手上有织了一半的';document.querySelector('[data-mode=on] b').textContent=mine&&over(S)?S.end?'织好的这条':'就差收针了':'继续织';document.querySelector(`[data-mode=${mine?'on':'new'}]`).classList.add('main');document.querySelector(`[data-mode=${mine?'new':'on'}]`).classList.remove('main');
   $('drop').hidden=!mine&&!old;$('drop').textContent=old?'找回刚才那条':'不织这条了';$('copy').hidden=!BOX.list.length&&!standalone;$('copy').textContent=BOX.list.length?'备份进度':'从备份恢复';
   const el=$('shelf');el.innerHTML='';el.hidden=!mine;if(mine){for(const s of BOX.list)if(s.born!==S.born){const b=make('button','mini'),[cv,g]=sheet(48,48),o=cloth({st:9,pat:'stock',cs:s.cs,style:'even',stripe:Math.ceil(12/s.cs.length)},12,14,6.4,4.8,false),t=make('span');g.drawImage(o.cv,24-o.w/2,-o.pad-1,o.w,o.h);t.append(make('b','',s.name||PAT[s.pat].n),make('small','',where(s)));b.append(cv,t);b.onclick=()=>{S=s;save();show('cover')};el.append(b)}
     const a=make('button','mini add','再记一条');a.onclick=()=>open('on',true);el.append(a)}
@@ -542,13 +555,13 @@ function drop(){question('不织这条了？',S.done?`已经织了 ${S.done} 行
 function undrop(){S=was();localStorage.removeItem('scarf-old');if(S)save();show('cover')}
 /* a safe copy: a link she can send to herself; opening or pasting it brings everything back */
 const pack=()=>btoa(unescape(encodeURIComponent(JSON.stringify(BOX.list.map(({gaps,last,sit,...s})=>s))))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-function unpack(t){try{const m=/keep=([\w-]+)/.exec(t)||/^\s*([\w-]{20,})\s*$/.exec(t),L=JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')))));return L.filter(s=>s&&s.st>0&&PAT[s.pat]&&Array.isArray(s.cs)&&s.cs.length&&s.cs.every(c=>/^#[0-9a-f]{6}$/i.test(c))&&s.done>=0).map(s=>({...s,name:String(s.name||'').slice(0,12),born:+s.born||Date.now()+Math.random()}))}catch(e){return[]}}
+function unpack(t){try{const m=/keep=([\w-]+)/.exec(t)||/^\s*([\w-]{20,})\s*$/.exec(t),L=JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')))));return L.filter(s=>s&&s.st>0&&PAT[s.pat]&&(s.pat!=='own'||Array.isArray(s.own)&&s.own.length&&s.own.every(x=>typeof x==='string'))&&Array.isArray(s.cs)&&s.cs.length&&s.cs.every(c=>/^#[0-9a-f]{6}$/i.test(c))&&s.done>=0).map(s=>({...s,name:String(s.name||'').slice(0,12),born:+s.born||Date.now()+Math.random()}))}catch(e){return[]}}
 function restore(t){const L=unpack(t);if(!L.length)return tell('没认出来。要整段粘贴，从头到尾都要。');question(`把 ${L.length} 条围巾放回来？`,L.map(s=>`${s.name||PAT[s.pat].n}，${where(s)}`).join('；')+'。','放回来','不用了',()=>{for(const s of L){const i=BOX.list.findIndex(x=>x.born===s.born);if(i<0)BOX.list.push(s);else if(s.done>BOX.list[i].done)BOX.list[i]={...BOX.list[i],...s}}S=BOX.list[BOX.at]||BOX.list[0];save();show('cover');tell('都放回来了。')})}
 async function hand(text,ok){try{if(navigator.share){await navigator.share({text});return}}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(text);tell(ok)}catch(e){question('长按，全选，复制','','好了','关掉',null,null,'paste');$('askL').value=text;$('askL').select()}}
 function copy(){const back=()=>setTimeout(()=>question('粘贴备份','把以前存的那段话整段粘贴进来。','恢复','不用了',()=>{const t=$('askL').value;setTimeout(()=>restore(t),60)},null,'paste'),60);if(!BOX.list.length)return back();
   question('备份进度','进度只存在这台手机里。存一份发给自己，换手机、误删了都能找回来。','存一份','从备份恢复',()=>{const d=new Date();hand(`围巾进度备份（${d.getMonth()+1} 月 ${d.getDate()} 日，${BOX.list.length} 条）\n要放回来：打开桌面上的图标，点「备份进度」「从备份恢复」，把这一整段粘贴进去。\n${location.origin+location.pathname}#keep=${pack()}`,'复制好了，发到微信的文件传输助手里存着。')},back)}
-function finish(){const s={...S,done:0};pose($('p3'),'fold',S);$('story').textContent=story();tween(900,p=>hang($('c3'),s,34,{needle:false,end:true,fringe:true,lift:44,p,tag:[S.name||'手织',new Date().toLocaleDateString('zh-CN',{year:'numeric',month:'long',day:'numeric'})]}))}
-function story(){const h=S.total?`，前后织了${span(S.total)}`:'';const a=S.born?new Date(S.born):null,b=new Date();const day=d=>`${d.getMonth()+1} 月 ${d.getDate()} 日`;return `${PAT[S.pat].n}，${S.st} 针，${S.done} 行${h}。${a&&a.toDateString()!==b.toDateString()?`从 ${day(a)}织到 ${day(b)}。`:''}`}
+function finish(){const s={...S,done:0},all=!!S.end;pose($('p3'),'fold',S);$('finT').textContent=all?'织好了':'织够长了';$('story').textContent=all?story():'最后一行织完了。把线圈收掉，线头藏好，就能戴了。';$('finEnd').hidden=$('finDone').hidden=$('finMore').hidden=all;$('finNew').hidden=!all;tween(900,p=>hang($('c3'),s,34,{needle:false,end:true,fringe:true,lift:44,p,tag:[S.name||'手织',new Date().toLocaleDateString('zh-CN',{year:'numeric',month:'long',day:'numeric'})]}))}
+function story(){const n=Object.keys(S.days||{}).length,h=(n>1?`，织了 ${n} 天`:'')+(S.total?`，一共${span(S.total)}`:'');const a=S.born?new Date(S.born):null,b=new Date(S.end||Date.now());const day=d=>`${d.getMonth()+1} 月 ${d.getDate()} 日`;return `${PAT[S.pat].n}，${S.st} 针，${S.done} 行${h}。${a&&a.toDateString()!==b.toDateString()?`从 ${day(a)}织到 ${day(b)}。`:''}`}
 
 /* ===== photographs: rendered once in white wool, dyed here in her own colours ===== */
 const ROWS=__ROWS__,PV='__PV__',DIM=k=>ROWS[k]&&ROWS[k].size||[1080,1350],SHOTS=[['fold','叠好',.47],['rail','挂起来',.40],['neck','围上',.5],['gift','装进礼盒',.5]];
@@ -556,11 +569,11 @@ const LIN=Float32Array.from({length:256},(_,i)=>{const v=i/255;return v<=.04045?
 const FILM=new Map();
 function film(name,PW,h){let f=FILM.get(name);FILM.delete(name);if(!f){f=(async()=>{const im=new Image();im.src=`photos/${name}?v=${PV}`;await im.decode();const c=document.createElement('canvas');c.width=PW;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);const d=g.getImageData(0,0,PW,h).data;c.width=c.height=0;return d})();f.catch(()=>FILM.delete(name))}
   FILM.set(name,f);while(FILM.size>6)FILM.delete(FILM.keys().next().value);return f}
-const real=(k,s)=>ROWS[k+'2']&&ROWS[k+'2'][s.pat]?k+'2':k,has=(k,s)=>{const r=real(k,s);return!!(ROWS[r]&&ROWS[r][s.pat])};   // the better edition where there is one
+const real=(k,s)=>ROWS[k+'2']&&ROWS[k+'2'][skin(s.pat)]?k+'2':k,has=(k,s)=>{const r=real(k,s);return!!(ROWS[r]&&ROWS[r][skin(s.pat)])};   // the better edition where there is one
 /* one picture: light on the wool times the colour of the row it belongs to, laid over the room */
 async function develop(cv,scene,s,y0,h,still){
   scene=real(scene,s);
-  const [PW,PH]=DIM(scene),fine=!!ROWS[scene].size,R=ROWS[scene][s.pat],n=`${scene}-${s.pat}`,[room,wool,tags]=await Promise.all([film(scene+'.jpg',PW,PH),film(n+'.webp',PW,PH*2),film(n+'-r.webp',PW,PH)]);if(still&&!still())return false;
+  const [PW,PH]=DIM(scene),fine=!!ROWS[scene].size,R=ROWS[scene][skin(s.pat)],n=`${scene}-${skin(s.pat)}`,[room,wool,tags]=await Promise.all([film(scene+'.jpg',PW,PH),film(n+'.webp',PW,PH*2),film(n+'-r.webp',PW,PH)]);if(still&&!still())return false;
   const H=hues(s),K=H.map(c=>rgb(c).map(v=>LIN[v])),m=s.cs.length,N=s.target>0?s.target:R,T=new Uint8Array(1024);
   for(let i=1;i<=R;i++){const r=N>=R?(i<=R/2?i:N-R+i):Math.max(1,Math.round(i/R*N));T[i]=Math.max(0,H.indexOf(colourOf(s,r)))}
   for(let b=0;b<3;b++)T[1000+b]=b%m;
@@ -583,9 +596,9 @@ async function gallery(s){from=['cover','studio','fin'].find(k=>!$(k).hidden)||'
 /* the last stripe is a whole one and both ends match; without stripes the last repeat ends the way the first began */
 function whole(n,w){const p=PAT[D.pat],m=D.cs.length,to=(u,e=0)=>Math.max(u,Math.round((n-e)/u)*u)+e;
   if(w&&D.style==='thin')return to(w+Math.max(2,Math.round(w/8)*2)*(2*m-3),w);if(w&&D.style==='even'){const both=to(w*m,w);return Math.abs(both-n)<n*.08?both:to(w)}return p.end?to(8,p.end):to(2)}
-function plan(){const p=PAT[D.pat],stripe=D.cs.length>1?Math.max(2,Math.round(D.stripe/2)*2):0,o={pat:D.pat,cs:[...D.cs],style:D.style,stripe,bg:D.bg||'',name:D.name,gs:D.gs,gr:D.gr,v:mode==='on'&&!adding&&S&&S.pat===D.pat?S.v:1};
+function plan(){const p=PAT[D.pat],stripe=D.cs.length>1?Math.max(2,Math.round(D.stripe/2)*2):0,o={pat:D.pat,cs:[...D.cs],style:D.style,stripe,bg:D.bg||'',name:D.name,gs:D.gs,gr:D.gr,v:mode==='on'&&!adding&&S&&S.pat===D.pat?S.v:1,...(D.pat==='own'?{own:D.own}:{})};
   if(mode==='new')return{...o,from:1,st:Math.max(4,p.fit(Math.round(D.w*D.gs/10))),target:whole(D.l*D.gr/10,stripe),done:0};
-  return{...o,from:p.per||D.pat==='brioche'?D.from:1,st:D.st,done:D.done,target:D.target}}
+  return{...o,from:p.per||/brioche|own/.test(D.pat)?D.from:1,st:D.st,done:D.done,target:D.target}}
 let flat=false;
 function look(play){const real=plan(),s=real.style==='block'?{...real,target:0,stripe:3,cs:real.cs}:real,f=p=>{$('studio').classList.toggle('pic',!!$('p1').classList.contains('on')&&!flat);const cv=$('c1'),b=cv.getBoundingClientRect(),[cw,ch]=cell(s,b.width,34);
     const need=!s.stripe?0:s.style==='ends'?s.stripe*(s.cs.length>2?s.cs.length*2-1.7:3.3):s.style==='thin'?s.stripe*1.7:s.style==='mix'?s.stripe*4:s.stripe*(s.cs.length-.1),z=need?Math.min(1,Math.max(.4,(b.height-92)/(need*ch))):1;
@@ -621,7 +634,8 @@ function pane(){const el=$('pane');el.innerHTML='';
       const w=make('label','word','调色盘'),i=make('input');i.type='color';i.value=D.cs[slot];i.setAttribute('aria-label','用调色盘挑颜色');i.onchange=()=>paint1(i.value);w.append(i);g.append(w);el.append(sl,g)}
   }
   if(tab==='pat'){const row=make('div','scroll');for(const k in PAT){const b=make('button','pat');b.setAttribute('aria-pressed',D.pat===k);const wide=k==='cable',s={st:wide?16:k==='brioche'?10:12,pat:k,cs:[D.cs[0]]},cw=wide?9.4:k==='brioche'?10:8.4,ch=cw*.8,o=cloth(s,40,17,cw,ch,false),[cv,g]=sheet(92,92);g.drawImage(o.cv,46-o.w/2,-o.pad-3,o.w,o.h);b.append(cv,document.createTextNode(PAT[k].n));b.onclick=()=>{D.pat=k;gauge();keep(pane);look(true)};row.append(b)}
-    el.append(row,make('p','note',mode==='on'&&!RULE(plan()).ok(D.st)?`${D.st} 针对不上整组的${PAT[D.pat].n}，行数照样能数，就是没法提醒每行怎么织。`:PAT[D.pat].d));const on=row.querySelector('[aria-pressed=true]');if(on&&!hold)row.scrollLeft=on.offsetLeft-120}
+    const write=()=>{question('写下你的花样','一行写一行的织法，写几行就几行一组。看教程抄来的，整段粘贴也行。','写好了','不写了',()=>{const L=lines($('askL').value);if(!L.length)return tell('还没写。一行写一行的织法就行。');D.own=L;D.pat='own';gauge();setTimeout(()=>{keep(pane);look(true)},0)},null,'paste');const t=$('askL');t.rows=5;t.placeholder='第1行：下3 上3，重复到头\n第2行：看着织';t.value=(D.own||[]).join('\n')},me=make('button','pat own'),face=make('span','','自己写');me.setAttribute('aria-pressed',D.pat==='own');me.append(face,document.createTextNode('自己的'));me.onclick=()=>D.own&&D.pat!=='own'?(D.pat='own',gauge(),keep(pane),look(true)):write();row.append(me);
+    el.append(row,make('p','note',D.pat==='own'?`${D.own.length} 行一组，到哪一行就提醒哪一行。再点一下可以改。`:mode==='on'&&!RULE(plan()).ok(D.st)?`${D.st} 针对不上整组的${PAT[D.pat].n}，行数照样能数，就是没法提醒每行怎么织。`:PAT[D.pat].d));const on=row.querySelector('[aria-pressed=true]');if(on&&!hold)row.scrollLeft=on.offsetLeft-120}
   if(tab==='str'){if(D.cs.length>1){el.append(chips(STYLE,k=>D.style===k,k=>D.style=k));
       if(D.style!=='block')el.append(step(D.style==='mix'?'最宽几行':'一条织几行','stripe','行',2,2,400));
       el.append(make('p','note',D.style==='block'?'分成几大段，一段一个颜色。':D.style==='mix'?'有宽有窄，像拿剩下的线随手织的。都是织完双数行才换颜色。':'都是织完双数行才换颜色，这样线头都在同一边。'))}
@@ -631,14 +645,14 @@ function pane(){const el=$('pane');el.innerHTML='';
   el.classList.toggle('tall',tab==='buy');if(tab==='buy'){const w=wool(plan());if(!w)el.append(make('p','note','先到「进度」里填一下打算织到第几行，就能算出还要多少线。'));else{const top=make('div','need head'),b=make('button','chip','发给自己');b.onclick=()=>hand(`${D.name||'围巾'}要买的线\n${w.each.map(({c,g})=>`${yarnName(c).replace('另一种线','自己挑的颜色 '+c)}：约 ${g} 克（${Math.ceil(g/50)} 团）`).join('\n')}\n${w.kind}，一团按 50 克算；${w.tools}。同色买同一个缸号。`,'复制好了，粘贴到微信里就行。');top.append(make('span','',`${w.kind}，一团 50 克`),b);el.append(top);
       for(const {c,g} of w.each){const d=make('div','need');d.append(ballPic(c,34),make('b','',yarnName(c).replace('另一种线','自己挑的')),make('span','',`约 ${g} 克，买 ${Math.ceil(g/50)} 团`));el.append(d)}
       el.append(make('p','note',`还要 ${w.tools}。线已经多算了一成，想加流苏再多备半团。同一种颜色一次买齐，缸号一样才没有色差。`))}}
-  if(tab==='now'){el.append(step('一共几针','st','针',1,2,400),step('织好了几行','done','行',1,0,9999),step('打算织到第几行','target','行',10,0,9999));if(PAT[D.pat].per||D.pat==='brioche')el.append(step('花样从第几行开始','from','行',1,1,9999))}
+  if(tab==='now'){el.append(step('一共几针','st','针',1,2,400),step('织好了几行','done','行',1,0,9999),step('打算织到第几行','target','行',10,0,9999));if(PAT[D.pat].per||/brioche|own/.test(D.pat))el.append(step('花样从第几行开始','from','行',1,1,9999))}
 }
 /* metres of yarn: measured fabrics of medium yarn take about 1050 m a square metre in plain knitting; other stitches take more or less */
-const TAKES={stock:1,garter:1.3,rib1:1.2,rib2:1.25,rib3:1.2,cable:1.4,brioche:1.55,check:1.1,twill:1.2,seed:1.3,moss2:1.2,mesh:.7},LINE=[[24,400,'细线','3 毫米'],[19,230,'中粗羊毛线','4 毫米'],[13,120,'粗线','6 毫米'],[0,60,'特粗线','10 毫米']];
+const TAKES={own:1.15,stock:1,garter:1.3,rib1:1.2,rib2:1.25,rib3:1.2,cable:1.4,brioche:1.55,check:1.1,twill:1.2,seed:1.3,moss2:1.2,mesh:.7},LINE=[[24,400,'细线','3 毫米'],[19,230,'中粗羊毛线','4 毫米'],[13,120,'粗线','6 毫米'],[0,60,'特粗线','10 毫米']];
 function wool(s){const from=mode==='on'?s.done+1:1,n=s.target-from+1;if(!(s.target>0)||n<1)return null;const g0=s.gs/EASE[s.pat][0],[,m100,kind,pin]=LINE.find(l=>g0>=l[0]),m=s.st/s.gs*.1*(1/s.gr*.1)*1050*TAKES[s.pat]*(g0/22)**.8,by={};for(let r=from;r<=s.target;r++){const c=colourOf(s,r);by[c]=(by[c]||0)+m}
   return{kind,tools:`${pin}棒针一副${s.pat==='cable'?'，麻花针一根':''}，缝线头的粗针一根`,each:s.cs.filter((c,i)=>by[c]&&s.cs.indexOf(c)===i).map(c=>({c,g:Math.max(10,Math.round(by[c]/m100*110/10)*10)}))}}
 const marks=()=>[...document.querySelectorAll('#pane .chip')].forEach((c,i)=>c.setAttribute('aria-pressed',D.w===SIZE[i][1]&&D.l===SIZE[i][2])),own=()=>{thick=null;document.querySelectorAll('#pane .chip').forEach(c=>c.setAttribute('aria-pressed',false))};
-function open(m,more=false){adding=more;came=['knit','fin'].find(k=>!$(k).hidden)||'cover';mode=m;hold=0;slot=0;tab=m==='on'?'now':'look';if(S&&S.st&&!(m==='new'&&draft)){D={...D,pat:S.pat,cs:[...S.cs],style:S.style||'even',stripe:S.stripe||20,bg:S.bg||'',from:S.from||1,name:S.name||''};if(more||(m==='new'&&!draft))D.name='';if(m==='on'&&!more){D.st=S.st;D.done=S.done;D.target=S.target||0;D.gs=S.gs||22;D.gr=S.gr||28}if(more){D.done=0;D.target=0;D.from=1}}if(m==='new'&&!draft){if(!S)D.pat='cable';thick=1;gauge();D.done=0}$('nm').value=D.name;$('quit').hidden=m!=='on'||more||!(S&&S.st);show('studio')}
+function open(m,more=false){adding=more;came=['knit','fin'].find(k=>!$(k).hidden)||'cover';mode=m;hold=0;slot=0;tab=m==='on'?'now':'look';if(S&&S.st&&!(m==='new'&&draft)){D={...D,pat:S.pat,cs:[...S.cs],style:S.style||'even',stripe:S.stripe||20,bg:S.bg||'',from:S.from||1,name:S.name||'',own:S.own||D.own};if(more||(m==='new'&&!draft))D.name='';if(m==='on'&&!more){D.st=S.st;D.done=S.done;D.target=S.target||0;D.gs=S.gs||22;D.gr=S.gr||28}if(more){D.done=0;D.target=0;D.from=1}}if(m==='new'&&!draft){if(!S)D.pat='cable';thick=1;gauge();D.done=0}$('nm').value=D.name;$('quit').hidden=m!=='on'||more||!(S&&S.st);show('studio')}
 
 /* ===== knitting ===== */
 function pace(){const a=S.gaps||[];if(a.length<4)return 0;const b=[...a].sort((x,y)=>x-y);return b[b.length>>1]}
@@ -654,12 +668,12 @@ function plainly(L){const R=[];for(const k of L){const l=R[R.length-1];if(l&&l[0
   let best={c:0};for(let a=0;a<3;a++)for(let u=1;u<4;u++){let m=1;while(a+u*(m+1)<=R.length&&R.slice(a,a+u).every((x,i)=>x[0]===R[a+u*m+i][0]&&x[1]===R[a+u*m+i][1]))m++;const c=m>1?u*m:0;if(c>best.c)best={c,a,u,m}}
   return best.c?{pre:R.slice(0,best.a),unit:R.slice(best.a,best.a+best.u),n:best.m,post:R.slice(best.a+best.c)}:{pre:R,unit:[],n:0,post:[]}}
 const LOOK_AT={rib:['看见 V 就织下针，看见小横杠就织上针。','这种花样，每一行都这样看着织。'],seed:['看见 V 就织上针，看见小横杠就织下针。','正好反着来，才有一粒一粒的感觉。']};
-function howNow(r){const p=PAT[S.pat];if(place(r)<1)return{say:['照你原来的织。','花样还没开始。']};if(!fits(r))return{say:S.pat.startsWith('rib')?LOOK_AT.rib:S.pat==='seed'?LOOK_AT.seed:['照你前面的织。',`${S.st} 针织不出整组的${p.n}，这里只帮你数行。`]};
+function howNow(r){const p=PAT[S.pat];if(place(r)<1)return{say:['照你原来的织。','花样还没开始。']};if(S.pat==='own')return{say:[S.own[(place(r)-1)%S.own.length],'']};if(!fits(r))return{say:S.pat.startsWith('rib')?LOOK_AT.rib:S.pat==='seed'?LOOK_AT.seed:['照你前面的织。',`${S.st} 针织不出整组的${p.n}，这里只帮你数行。`]};
   const L=row(r);if(L.every(k=>k===L[0]))return{all:L[0]};return plainly(L)}
 const words=a=>a.map(([k,n])=>SAY[k][1](n)).join('、').replace(/^(?=\d)/,' ');
 function aloud(h){if(h.say)return h.say[0];if(h.all)return`这一行全部织${SAY[h.all][0]}`;return[h.pre.length&&`先织${words(h.pre)}`,h.n&&`${h.pre.length?'然后':''}${words(h.unit)}，重复 ${h.n} 遍`.trim(),h.post.length&&`最后${words(h.post)}`].filter(Boolean).join('，')}
 function guide(r){const h=howNow(r),el=$('guide'),chips=a=>a.map(([k,n])=>`<button class="st ${k}" data-l="${SAY[k][0]}">${mark(k)}${SAY[k][1](n)}</button>`).join(''),line=(t,a)=>`<div class="ln"><span>${t}</span><div>${chips(a)}</div></div>`;
-  el.innerHTML=h.say?`<p class="say">${h.say[0]}<small>${h.say[1]}</small></p>`:h.all?`<button class="all" data-l="${SAY[h.all][0]}">${mark(h.all)}整行都织${SAY[h.all][0]}</button>`:(h.pre.length?line('先织',h.pre):'')+(h.n?line(`重复 ${h.n} 遍`,h.unit):'')+(h.post.length?line('最后',h.post):'');el.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>learn(b.dataset.l))}
+  el.innerHTML=h.say?`<p class="say${h.say[0].length>44?' long':''}">${safe(h.say[0])}<small>${h.say[1]}</small></p>`:h.all?`<button class="all" data-l="${SAY[h.all][0]}">${mark(h.all)}整行都织${SAY[h.all][0]}</button>`:(h.pre.length?line('先织',h.pre):'')+(h.n?line(`重复 ${h.n} 遍`,h.unit):'')+(h.post.length?line('最后',h.post):'');el.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>learn(b.dataset.l))}
 /* ===== lessons: one movement, one picture, one sentence ===== */
 const TEACH=__TEACH__,LESSON={
   k:['knit','下针','织出来是一个 V。',['线放在后面，也就是离你远的那边。','右针从前往后，插进左针上第一个线圈，针尖从后面露出来。','线从右针下面绕上来，搭过右针，落到两根针中间。','右针勾着这圈线，从线圈里往前拉出来。','左针上的旧线圈松开脱掉，一针下针就好了。']],
@@ -672,25 +686,31 @@ const TEACH=__TEACH__,LESSON={
   c:['cast','起针','起够针数，再开始织第一行。',['把线扭成一个小圈，连着棒针的那一边压在上面。','针尖从圈的后面往你这边穿出来，轻轻一拉，圈就锁在针上了。一松手就散开，是套反了。','一个接一个套下去，套够针数就行。别拉太紧，不然第一行插不进针。起好了，把这根针换到左手，再织第一行。']],
   z:['bind','收针','织够长了，把线圈一个个收掉，围巾就不会散。',['先织 2 针下针，手松一点。','左针挑起先织的那个线圈，就是蓝色这个，从橘色的上面套过去，放掉。','再织 1 针，再套过去，收到只剩 1 针。剪断线，从这个线圈里穿过去，拉紧。']],
   b:['brk','并针','把上一行挪过来的那一针织掉。',['右针一次插进去：上一行挪过来的线圈，和搭在它上面的线。','像织下针一样织出来，两根就并成了一针。']]},
-  TROUBLE=[['越织越宽，每行多出一针？','先看每行第一针。翻过来以后，线要从针的下面拉；从针上面拽过去，第一针就变成两根，看着像两针，一织就多一针。换下针、上针的时候也一样，线从两根针中间挪，别从针上面绕。'],['越织越紧，针插不进去？','线别拽，让它自己从手指上滑过来。线圈要套到针粗的地方，别在针尖上收紧。'],['换颜色、线用完了，怎么接？','在一行的开头换。旧线留一拃长剪断，新线也留一拃，直接拿新线往下织。织几针以后把两个线头系一下，最后藏进边里。'],['漏了一针，掉下去一串？','别慌。翻到看得见 V 的那一面，钩针从前往后插进掉下去的线圈，把它上面那道横线钩出来，一格一格往上，再套回针上。起伏针要一格从前面钩、一格从后面钩。'],['针掉出来了？','把线圈一个个套回去就行。套的时候，线圈右边那条腿在针的前面。']];
+  TROUBLE=[['越织越宽，每行多出一针？','先看每行第一针。翻过来以后，线要从针的下面拉；从针上面拽过去，第一针就变成两根，看着像两针，一织就多一针。换下针、上针的时候也一样，线从两根针中间挪，别从针上面绕。'],['越织越紧，针插不进去？','线别拽，让它自己从手指上滑过来。线圈要套到针粗的地方，别在针尖上收紧。'],['织错了，想退回去？','刚织错的，一针一针退：左针从前往后插进右针那个线圈下面的洞，松开右针，把线抽出来。错得远，就把棒针抽掉，拆到错的下面那一行，再把线圈一个个套回针上。拆了几行，就点几下「退一行」。'],['两边松松垮垮，不整齐？','每行第一针织完，先把线拉紧一点，再织第二针。'],['换颜色、线用完了，怎么接？','在一行的开头换。旧线留一拃长剪断，新线也留一拃，直接拿新线往下织。织几针以后把两个线头系一下，最后藏进边里。'],['漏了一针，掉下去一串？','别慌。翻到看得见 V 的那一面，钩针从前往后插进掉下去的线圈，把它上面那道横线钩出来，一格一格往上，再套回针上。起伏针要一格从前面钩、一格从后面钩。'],['针掉出来了？','把线圈一个个套回去就行。套的时候，线圈右边那条腿在针的前面。']];
+/* after the last row */
+const ENDING=[['藏线头','每个线头都藏进去，就不会松开。','线头穿到粗针上，在背面贴着边一针一针穿过去，走五六厘米，再往回穿一小段，剪掉多余的。别打大疙瘩，戴着会硌。'],
+  ['洗一下，晾平','晾干以后，针脚会整齐很多。','冷水泡十分钟，不搓也不拧。用毛巾卷起来按一按，把水吸掉，再平铺着，用手把宽窄拉匀，等它自己干。'],
+  ['加流苏','不想加就跳过。','剪一把线，每根 25 厘米左右。四根一起对折，用钩针把对折的那头从围巾边上钩出来，线尾从圈里穿过去，拉紧。隔两厘米做一个，最后剪齐。']],
+  LOOP=['接成圈','围脖要多这一步。','两头对齐，正面朝里，用同色的线沿着边一针一针缝起来，翻过来就是一个圈。'];
 const needs=p=>({garter:'k',cable:'kpx',brioche:'ksb',mesh:'kot'})[p]||'kp';
 function curve(a){let d=`M${a[0]}`;for(let i=0;i<a.length-1;i++){const p=a[i-1]||a[i],q=a[i],r=a[i+1],z=a[i+2]||r;d+=`C${[q[0]+(r[0]-p[0])/6,q[1]+(r[1]-p[1])/6]} ${[r[0]-(z[0]-q[0])/6,r[1]-(z[1]-q[1])/6]} ${r}`}return d}
 function arrow(k){const t=TEACH[k];if(!t||!t.arrow||t.arrow.length<2)return'';const a=t.arrow.map(([x,y])=>[+(x*120).toFixed(1),+(y*100).toFixed(1)]),e=a[a.length-1],b=a[a.length-2],w=Math.atan2(e[1]-b[1],e[0]-b[0]),h=q=>[(e[0]-4.6*Math.cos(w+q)).toFixed(1),(e[1]-4.6*Math.sin(w+q)).toFixed(1)];return`<svg viewBox="0 0 120 100" preserveAspectRatio="none"><path d="${curve(a)}" stroke="#fff" stroke-width="3.2" class="way" pathLength="1"/><path d="${curve(a)}" class="way" pathLength="1"/><path class="tip" d="M${h(.5)}L${e}L${h(-.5)}"/></svg>`}
-function lesson(){const el=$('lesson');el.innerHTML='';el.scrollTop=0;const pic=k=>`photos/teach-${k}.webp?v=${PV}`;
-  if(TEACH['vee-1']&&TEACH['bump-1'])el.insertAdjacentHTML('beforeend',`<section class="les"><h2>先认针</h2><p>看织片上，针下面那一个是什么样。</p><div class="pair"><div><img src="${pic('vee-1')}" alt="一个 V"><p>像 V，是下针。</p></div><div><img src="${pic('bump-1')}" alt="一道小横杠"><p>像小横杠，是上针。</p></div></div></section>`);
-  const who=S&&S.st&&from!=='studio'?S:plan();if(__SWATCH__&&(who.v||!/twill|moss2/.test(who.pat)))el.insertAdjacentHTML('beforeend',`<section class="les"><h2>织得对不对</h2><p>${PAT[who.pat].n}织出来是这样的，拿你手上的比一比。</p><div class="pair"><div><img src="photos/swatch-${who.pat}-front.webp?v=${PV}" alt="正面"><p>正面</p></div><div><img src="photos/swatch-${who.pat}-${who.pat==='brioche'?'front':'back'}.webp?v=${PV}" alt="反面"><p>反面</p></div></div><p style="margin-top:10px">每织几行数一遍，一直是 ${who.st} 针，就没有多也没有漏。${PAT[who.pat].tip||''}</p></section>`);
+function lesson(ending){const el=$('lesson');el.innerHTML='';el.scrollTop=0;$('teachT').textContent=ending?'怎么收尾':'怎么织';const pic=k=>`photos/teach-${k}.webp?v=${PV}`;
+  if(!ending&&TEACH['vee-1']&&TEACH['bump-1'])el.insertAdjacentHTML('beforeend',`<section class="les"><h2>先认针</h2><p>看织片上，针下面那一个是什么样。</p><div class="pair"><div><img src="${pic('vee-1')}" alt="一个 V"><p>像 V，是下针。</p></div><div><img src="${pic('bump-1')}" alt="一道小横杠"><p>像小横杠，是上针。</p></div></div></section>`);
+  const who=S&&S.st&&from!=='studio'?S:plan();if(!ending&&__SWATCH__&&who.pat!=='own'&&(who.v||!/twill|moss2/.test(who.pat)))el.insertAdjacentHTML('beforeend',`<section class="les"><h2>织得对不对</h2><p>${PAT[who.pat].n}织出来是这样的，拿你手上的比一比。</p><div class="pair"><div><img src="photos/swatch-${who.pat}-front.webp?v=${PV}" alt="正面"><p>正面</p></div><div><img src="photos/swatch-${who.pat}-${who.pat==='brioche'?'front':'back'}.webp?v=${PV}" alt="反面"><p>反面</p></div></div><p style="margin-top:10px">每织几行数一遍，一直是 ${who.st} 针，就没有多也没有漏。${PAT[who.pat].tip||''}</p></section>`);
   if(Object.keys(TEACH).length)el.insertAdjacentHTML('beforeend','<p class="key"><i style="background:#7d93a8"></i>正要织的那一针<i style="background:#e07a5f"></i>手里的线</p>');
-  for(const k of who===S&&S.done?[...needs(who.pat),'a','c','z']:['a','c',...needs(who.pat),'z']){const [f,name,see,say]=LESSON[k],box=make('section','les'),ok=say.every((_,i)=>TEACH[`${f}-${i+1}`]);box.innerHTML=`<h2>${mark(k)}${name}</h2><p>${see}</p>`;el.append(box);
+  for(const k of ending?['z']:who===S&&S.done?[...needs(who.pat),'a','c','z']:['a','c',...needs(who.pat),'z']){const [f,name,see,say]=LESSON[k],box=make('section','les'),ok=say.every((_,i)=>TEACH[`${f}-${i+1}`]);box.innerHTML=`<h2>${mark(k)}${name}</h2><p>${see}${k==='z'&&who.pat==='brioche'?'元宝针这一行不再挑针：挂着线的一对并成下针，单独的一针织上针。':''}</p>`;el.append(box);
     if(!ok){box.insertAdjacentHTML('beforeend',`<ol>${say.map(t=>`<li>${t}</li>`).join('')}</ol>`);continue}
     const film=make('button','film'),cap=make('div','cap'),pace=make('div','pace');film.setAttribute('aria-label','下一步');film.innerHTML=say.map((_,i)=>`<img alt="" src="${pic(`${f}-${i+1}`)}">`).join('')+'<span></span>';let at=0,run=!calm(),t1=0,t2=0;
     const see1=(i,way)=>{[...film.querySelectorAll('img')].forEach((m,j)=>m.classList.toggle('on',j===i));film.lastChild.innerHTML=way?arrow(`${f}-${i+1}`):''},seen=()=>{const b=film.getBoundingClientRect();return b.bottom>90&&b.top<innerHeight-130},
       go=i=>{clearTimeout(t1);clearTimeout(t2);at=(i+say.length)%say.length;const own=TEACH[`${f}-${at+1}`].own,way=at>0&&TEACH[`${f}-${at}`].arrow&&!TEACH[`${f}-${at}`].own;cap.innerHTML=`<b>${at+1}</b><p>${say[at]}</p>`;[...pace.children].forEach((b,j)=>j<say.length&&b.setAttribute('aria-current',j===at));if(way){see1(at-1,true);t1=setTimeout(()=>see1(at,own),calm()?0:2300)}else see1(at,own);next(way)},
       next=way=>{t2=setTimeout(()=>{if($('teach').hidden||!film.isConnected)return;if(run&&seen())go(at+1);else next(false)},(way?2300:0)+Math.max(2600,900+say[at].length*165))},hold=()=>{run=false;stop.textContent='自动放'};
     say.forEach((_,i)=>{const b=make('button');b.dataset.i=i+1;b.setAttribute('aria-label',`第 ${i+1} 步`);b.onclick=()=>{hold();go(i)};pace.append(b)});const stop=make('button','run',run?'停一下':'自动放');stop.onclick=()=>{run=!run;stop.textContent=run?'停一下':'自动放';if(run)go(at+1)};pace.append(stop);film.onclick=()=>{hold();go(at+1)};box.append(film,cap,pace);go(0)}
+  if(ending){for(const [t,p,x] of who.target/who.gr*10<90?[ENDING[0],LOOP,ENDING[1]]:ENDING)el.insertAdjacentHTML('beforeend',`<section class="les"><h2>${t}</h2><p>${p}</p><p class="do">${x}</p></section>`);return}
   el.insertAdjacentHTML('beforeend',`<section class="les"><h2>老出错？</h2><dl>${TROUBLE.map(([q,a])=>`<dt>${q}</dt><dd>${a}</dd>`).join('')}</dl></section>`);
 }
-function learn(at){from=['knit','studio'].find(k=>!$(k).hidden)||'cover';lesson();show('teach');const h=at&&[...document.querySelectorAll('#lesson h2')].find(x=>x.textContent===at);if(h)$('lesson').scrollTop=h.parentNode.offsetTop-$('lesson').offsetTop}
-function repeat(r){const p=PAT[S.pat];return p.per&&fits(r)?`一组 ${p.per} 行，第 ${(place(r)-1)%p.per+1} 行`:''}
+function learn(at,ending){from=['knit','studio','fin'].find(k=>!$(k).hidden)||'cover';lesson(ending);show('teach');const h=at&&[...document.querySelectorAll('#lesson h2')].find(x=>x.textContent===at);if(h)$('lesson').scrollTop=h.parentNode.offsetTop-$('lesson').offsetTop}
+function repeat(r){const n=S.pat==='own'?S.own.length:PAT[S.pat].per;return n>1&&fits(r)?`一组 ${n} 行，第 ${(place(r)-1)%n+1} 行`:''}
 const lerp=(a,b,p)=>a+(b-a)*p;
 function scene(p=1){
   if(!gearUp(S.pat))return;
@@ -716,13 +736,13 @@ function scene(p=1){
 function paint(play){
   const r=S.done+1,rep=repeat(r),turn=r>1&&colourOf(S,r)!==colourOf(S,r-1),v=pace(),left=S.target-S.done;
   $('name').textContent=S.name||'啊...还要织么？';guide(r);
-  $('togo').textContent=S.target?left>0?`还差 ${left} 行`:'长度够了':`织好了 ${S.done} 行`;if(turn)$('eta').innerHTML=`<b><i style="background:${colourOf(S,r)}"></i>这一行换${yarnName(colourOf(S,r))}</b>`;else $('eta').textContent=rep||(S.target&&left>0&&v?`大约还要${span(left*v)}`:`${PAT[S.pat].n}，${S.st} 针`);
+  $('togo').textContent=(S.target?left>0?`还差 ${left} 行`:'长度够了':`织好了 ${S.done} 行`)+(today(S)?`，今天 ${today(S)} 行`:'');if(turn)$('eta').innerHTML=`<b><i style="background:${colourOf(S,r)}"></i>这一行换${yarnName(colourOf(S,r))}</b>`;else $('eta').textContent=rep||(S.target&&left>0&&v?`大约还要${span(left*v)}`:`${PAT[S.pat].n}，${S.st} 针`);
   $('begin').hidden=S.done>0||(S.from||1)>1;$('castOn').textContent=`先在棒针上起 ${S.st} 针`;$('undo').disabled=!S.done;$('say').setAttribute('aria-pressed',!!S.voice);$('c2').setAttribute('aria-label',`织好了 ${S.done} 行`);
   $('num').style.fontSize=r>999?'46px':'';$('num').textContent=r;
   if(play){if(!calm())$('num').animate([{transform:'translateY(16px)',opacity:0},{transform:'none',opacity:1}],{duration:260,easing:'cubic-bezier(.22,.8,.26,1)'});tween(420,scene)}else{cancelAnimationFrame(raf);scene()}}
 function speak(){if(!S.voice||!window.speechSynthesis)return;const r=S.done+1,turn=r>1&&colourOf(S,r)!==colourOf(S,r-1),u=new SpeechSynthesisUtterance(`第${r}行。${turn?'换'+yarnName(colourOf(S,r))+'。':''}${aloud(howNow(r))}`);u.lang='zh-CN';speechSynthesis.cancel();speechSynthesis.speak(u)}
 async function stayOn(){try{if(navigator.wakeLock&&!$('knit').hidden)lock=await navigator.wakeLock.request('screen')}catch(e){}}
-function question(t,p,yes,no,onYes,onNo,n){$('askT').textContent=t;$('askP').textContent=p||'';$('askP').hidden=!p;$('yes').textContent=yes;$('no').textContent=no;$('askN').hidden=typeof n!=='number';if(typeof n==='number')$('askN').value=n;$('askL').hidden=n!=='paste';$('askL').value='';asking=onYes;cancel=onNo||null;$('ask').hidden=$('veil').hidden=false;(n==='paste'?$('askL'):n!=null?$('askN'):$('yes')).focus({preventScroll:true})}
+function question(t,p,yes,no,onYes,onNo,n){$('askT').textContent=t;$('askP').textContent=p||'';$('askP').hidden=!p;$('yes').textContent=yes;$('no').textContent=no;$('askN').hidden=typeof n!=='number';if(typeof n==='number')$('askN').value=n;$('askL').hidden=n!=='paste';$('askL').value='';$('askL').rows=3;$('askL').placeholder='把备份粘贴到这里';asking=onYes;cancel=onNo||null;$('ask').hidden=$('veil').hidden=false;(n==='paste'?$('askL'):n!=null?$('askN'):$('yes')).focus({preventScroll:true})}
 function shut(f){$('ask').hidden=$('veil').hidden=true;asking=cancel=null;f&&f()}
 /* a tick she can feel: iPhones give one when a switch is flipped */
 const tick=(()=>{const l=make('label');l.style.cssText='position:fixed;left:-99px;opacity:0;pointer-events:none';l.setAttribute('aria-hidden','true');l.innerHTML='<input type="checkbox" switch tabindex="-1">';document.body.append(l);return()=>{try{navigator.vibrate?navigator.vibrate(9):l.click()}catch(e){}}})();
@@ -730,13 +750,13 @@ function cheer(){const t=S.target,n=S.done;if(t<40||n>=t)return;for(const [f,w] 
 function done(){
   if(!$('ask').hidden)return;const t=Date.now(),gap=S.last?t-S.last:0,usual=pace();
   if(gap&&gap<900)return;                                   /* two quick taps count once */
-  S.done++;S.last=t;spin+=1.25;
+  S.done++;mark1(1);S.last=t;spin+=1.25;
   const rest=!gap||gap>6e5||(usual&&gap>4*usual);            /* a long gap is a break, not a slow row */
   if(rest)S.sit=t;else S.total=(S.total||0)+gap;
   const heavy=(S.pat==='cable'&&fits(S.done)&&(place(S.done)-1)%8===6)||(S.done>1&&colourOf(S,S.done)!==colourOf(S,S.done-1)),missed=!rest&&!heavy&&usual&&gap>1.8*usual;if(!rest&&!missed&&!heavy)S.gaps=[...(S.gaps||[]),gap].slice(-9);
   tick();save();paint(true);speak();stayOn();cheer();
   if(S.target&&S.done===S.target)setTimeout(()=>show('fin'),650);
-  else if(missed)question('是不是漏点了一行？',`这次隔了${span(gap)}，你平时一行只要${span(usual)}。`,'补一行','没漏',()=>{S.done++;spin+=1.25;save();paint(true);if(S.done===S.target)setTimeout(()=>show('fin'),650)});
+  else if(missed)question('是不是漏点了一行？',`这次隔了${span(gap)}，你平时一行只要${span(usual)}。`,'补一行','没漏',()=>{S.done++;mark1(1);spin+=1.25;save();paint(true);if(S.done===S.target)setTimeout(()=>show('fin'),650)});
   else if(t-(S.sit||t)>18e5){S.sit=t;save();question('都织了半小时啦','放下针歇会儿，转转手腕，看看远处。','歇一会儿','接着织',()=>{S.last=0;save()})}}
 
 /* ===== wiring ===== */
@@ -744,17 +764,17 @@ let came='cover',draft=false;
 document.querySelector('[data-mode=on]').onclick=()=>S&&S.st?show(over(S)?'fin':'knit'):open('on');document.querySelector('[data-mode=new]').onclick=()=>open('new');$('top').onclick=()=>show('cover');$('flip').onclick=()=>{flat=!flat;look(true)};$('big').onclick=()=>gallery(plan());$('finPics').onclick=()=>gallery(S);$('shut').onclick=()=>show(from);$('how2').onclick=()=>learn();$('howto').onclick=()=>{const k=fits(S.done+1)&&['x','o','s'].find(k=>row(S.done+1).includes(k));learn(k&&SAY[k][0])};$('castHow').onclick=()=>learn('起针');$('teachOff').onclick=()=>show(from);$('quit').onclick=drop;$('drop').onclick=()=>was()?undrop():drop();$('copy').onclick=copy;
 $('nm').oninput=()=>D.name=$('nm').value.trim();$('nm').onkeydown=e=>e.key==='Enter'&&$('nm').blur();
 const looks=x=>JSON.stringify([x.cs,x.style,x.cs.length>1?x.stripe:0,x.pat,x.from||1]);
-function commit(){const edit=mode==='on'&&S&&!adding,N={...plan(),...(edit?{gaps:S.gaps,total:S.total,born:S.born,was:S.was}:{}),voice:S&&S.voice,last:0,sit:0},end=()=>{S=N;S.born=S.born||Date.now();cutBack();draft=false;save();show(over(S)?'fin':'knit')};
+function commit(){const edit=mode==='on'&&S&&!adding,N={...plan(),...(edit?{gaps:S.gaps,total:S.total,born:S.born,was:S.was,days:S.days}:{}),voice:S&&S.voice,last:0,sit:0},end=()=>{S=N;S.born=S.born||Date.now();cutBack();draft=false;save();show(over(S)?'fin':'knit')};
   if(!edit||!S.done||!N.done||looks(S)===looks(N))return end();const past={to:Math.min(S.done,N.done),cs:S.cs,style:S.style,stripe:S.stripe,pat:S.pat,from:S.from||1,target:S.target};
   question('前面织好的，要跟着改吗？',`前面已经有 ${past.to} 行了。`,'只改后面的','前面也改',()=>{N.was=[...(S.was||[]).filter(w=>w.to<past.to),past];end()},()=>{N.was=[];end()})}
 $('go').onclick=commit;
 $('back').onclick=()=>{if(mode==='on'&&!adding&&S)return commit();draft=mode==='new';show(came)};
 $('menu').onclick=()=>open('on');
 $('yes').onclick=()=>shut(asking);$('no').onclick=()=>shut(cancel);$('veil').onclick=()=>shut();
-$('tap').onclick=done;$('undo').onclick=()=>{if(S.done){S.done--;S.last=0;cutBack();save();paint()}};
+$('tap').onclick=done;$('undo').onclick=()=>{if(S.done){S.done--;mark1(-1);S.last=0;cutBack();save();paint()}};
 $('say').onclick=()=>{S.voice=!S.voice;save();paint();speak()};
 $('jump').onclick=()=>question('现在织第几行？','','改好了','不改',()=>{const v=parseInt($('askN').value,10);if(S.target&&v>S.target)return tell(`这条一共 ${S.target} 行，到不了第 ${v} 行。`);if(v>0){S.done=Math.min(9999,v)-1;S.last=0;cutBack();save();paint()}},null,S.done+1);
-$('finNew').onclick=()=>open('new');$('finMore').onclick=()=>question('再织几行？','','接着织','不织了',()=>{const v=parseInt($('askN').value,10);if(v>0){S.target=Math.min(9999,S.done+v);S.last=0;save();show('knit')}},null,20);
+$('finNew').onclick=()=>open('new');$('finEnd').onclick=()=>learn('收针',true);$('finDone').onclick=()=>{S.end=Date.now();save();finish()};$('finMore').onclick=()=>question('再织几行？','','接着织','不织了',()=>{const v=parseInt($('askN').value,10);if(v>0){S.target=Math.min(9999,S.done+v);S.last=0;S.end=0;save();show('knit')}},null,20);
 const again=()=>{if(!$('knit').hidden){dress(S.cs[0],S.bg);paint()}if(!$('cover').hidden)home();if(!$('studio').hidden){dress(D.cs[0],D.bg);pane();look()}if(!$('fin').hidden){dress(S.cs[0],S.bg);finish()}};
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(again,60)});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',again);
 addEventListener('keydown',e=>{if($('knit').hidden||!$('ask').hidden||e.repeat||/INPUT|TEXTAREA/.test(e.target.tagName))return;const go=['PageDown','ArrowRight','ArrowDown'].includes(e.key)||([' ','Enter'].includes(e.key)&&e.target.tagName!=='BUTTON'),no=['PageUp','ArrowLeft','ArrowUp'].includes(e.key);if(go||no){e.preventDefault();$(go?'tap':'undo').click()}});

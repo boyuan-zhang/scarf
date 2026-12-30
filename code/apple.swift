@@ -10,7 +10,8 @@ class D: NSObject, WKNavigationDelegate {
     ("2studio", "document.querySelector('[data-mode=new]').click();''", 1.6),
     ("3start", "document.getElementById('go').click();''", 1.2),
     ("4knit", "S.done=58;save();paint();''", 0.9),
-    ("5fin", "S.target=S.done;save();show('fin');''", 1.8)]
+    ("5fin", "S.target=S.done;save();show('fin');''", 1.8),
+    ("6home", "BOX={at:0,list:[{...S,done:40,target:480,born:1},{...S,pat:'rib2',born:2,name:'给爸爸的'},{...S,pat:'garter',born:3},{...S,pat:'seed',born:4}]};S=BOX.list[0];show('cover');(()=>[...document.querySelectorAll('.foot>*,.foot .two>*')].some(e=>e.getBoundingClientRect().right>innerWidth+1)?'OVERLAP':'')()", 1.6)]
   func start() {
     let c = WKWebViewConfiguration(); c.websiteDataStore = .nonPersistent()
     v = WKWebView(frame: NSRect(x: 0, y: 0, width: W, height: H), configuration: c); v.navigationDelegate = self
@@ -24,7 +25,8 @@ class D: NSObject, WKNavigationDelegate {
   func run(_ i: Int) {
     if i == steps.count { exit(0) }
     let s = steps[i]
-    v.evaluateJavaScript(s.1) { _, e in
+    v.evaluateJavaScript(s.1) { got, e in
+      if let t = got as? String, t.contains("OVERLAP") { print(s.0, "OVERLAP") }
       if let e = e { print(s.0, "js", e.localizedDescription) }
       DispatchQueue.main.asyncAfter(deadline: .now() + s.2) {
         self.v.evaluateJavaScript("(()=>{const c=document.querySelector('main:not([hidden]) .stage'),p=document.querySelector('main:not([hidden]) .sheet');return c&&p&&(c.getBoundingClientRect().bottom>p.getBoundingClientRect().top+1||c.firstElementChild.getBoundingClientRect().height>c.getBoundingClientRect().height+1)?'OVERLAP ':''})()+JSON.stringify([...document.querySelectorAll('main:not([hidden]) canvas, main:not([hidden]) .foot, #tray')].filter(e=>e.offsetParent!==null||e.getBoundingClientRect().height).map(e=>{const b=e.getBoundingClientRect();return (e.id||e.className)+' '+[b.x,b.y,b.width,b.height].map(Math.round)+' '+getComputedStyle(e).backgroundColor}))") { r, _ in print(s.0, r ?? "") }

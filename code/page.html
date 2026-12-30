@@ -413,14 +413,43 @@ function knitRow(g,s,r,x,y,cw,ch){
     for(const lead of [3-front,front]){const X=x+(b+lead+(lead?-off:off))*cw,e=lead===front&&z<1?cw*.3:0;g.fillStyle=t.gap;g.fillRect(X-e,y-ch*.05,cw*3+2*e,ch*1.1);for(let m=0;m<3;m++)put(g,'k',col,r,b+lead+m,X+m*cw,y,cw,ch)}}
 }
 /* a piece of cloth: rows from `top` down, newest first */
+/* ===== real wool for the hands: fabric, needle and ball were rendered once in white and are dyed here ===== */
+const FLAT=__FLAT__,GEAR={},LINE8=Float32Array.from({length:256},(_,i)=>{const v=i/255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4}),PRINT=Uint8Array.from({length:4097},(_,i)=>{const v=i/4096;return Math.min(255,255*(v<=.0031308?12.92*v:1.055*v**(1/2.4)-.055)+.5|0)}),DYE={};
+const dye=c=>DYE[c]||(DYE[c]=rgb(c).map(v=>LINE8[v])),tone=v=>PRINT[(v<.8?v:.8+.2*(1-Math.exp((.8-v)/.2)))*4096|0];
+async function pixels(name){const im=new Image();im.src=`photos/${name}.webp?v=__PV__`;await im.decode();const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);return{d:g.getImageData(0,0,c.width,c.height).data,w:c.width,h:c.height,im}}
+const readyFor=p=>!!(GEAR['flat-'+p]&&GEAR.needle&&GEAR.loops&&GEAR.ball);let patience=0;function gearUp(p){tile(p);rod();hoops();skein();return readyFor(p)||Date.now()>patience}
+let fresher=0;function arrived(){clearTimeout(fresher);fresher=setTimeout(()=>{CL.clear();for(const k in BI)delete BI[k];if(!$('knit').hidden){if(readyFor(S.pat)||Date.now()>patience){cancelAnimationFrame(raf);scene()}}else if(!$('studio').hidden){keep(pane);if(flat)look()}else if(!$('cover').hidden&&BOX.list.length>1)home()},60)}
+function fetchGear(k,f){if(GEAR[k]!==undefined)return GEAR[k]||null;GEAR[k]=0;f().then(v=>{GEAR[k]=v;arrived()}).catch(()=>{GEAR[k]=0});return null}
+/* one tile of fabric, at full and at half size */
+const tile=p=>FLAT[p]?fetchGear('flat-'+p,async()=>{const [a,b]=await Promise.all([pixels('flat-'+p),pixels(`flat-${p}-r`)]),w=a.w,h=a.h/2,one=(q,W,H)=>{const L=new Uint8Array(W*H),A=new Uint8Array(W*H),I=new Uint8Array(W*H),J=new Uint8Array(W*H),T=new Uint8Array(W*H);for(let y=0;y<H;y++)for(let x=0;x<W;x++){let l=0,al=0;for(let j=0;j<q;j++)for(let i=0;i<q;i++){const k=((y*q+j)*w+x*q+i)*4;l+=a.d[k];al+=a.d[k+w*h*4]}const n=y*W+x,k=(y*q*w+x*q)*4;L[n]=l/q/q;A[n]=al/q/q;I[n]=b.d[k];J[n]=b.d[k+1];T[n]=b.d[k+2]}return{L,A,I,J,T,w:W,h:H,px:36/q}};return{f:FLAT[p],big:one(1,w,h),small:one(2,w>>1,h>>1)}}):null;
+function realCloth(s,top,n,cw,ch,whole){const Q=tile(s.pat);if(!Q)return null;const {cut:[l,m,r],rows,step}=Q.f,st=s.st;if(st<l+r)return null;const vis=rows/step,per=rows,t=cw*DPR()<=21||st*36*n*36*ch/cw>2.4e6?Q.small:Q.big,rp=t.h/vis/step,lip=.8,W=Math.round((st+2*lip)*t.px),low=whole?.85:0,H=Math.max(1,Math.round((n+low)*rp)),o=new ImageData(W,H),d=o.data,K=s.cs.map(dye),hi=K.map(c=>.012*(1-(c[0]*.3+c[1]*.59+c[2]*.11)));
+  const ux=new Int32Array(W);for(let x=0;x<W;x++){const q=x/t.px-lip,v=q<l?q:q>=st-r?l+m+q-(st-r):l+(q-l)%m;ux[x]=Math.min(t.w-1,Math.max(0,Math.round((v+1)*t.px)))}
+  const from=s.from||1,look=new Int16Array(64);let was=-1,base=0,q1=0;
+  for(let y=0;y<H;y++){const i=Math.min(n-(low?0:1),Math.floor(y/rp)),R=top-i;if(i!==was){was=i;q1=(((R-from)%per)+per)%per;const v=Math.floor(q1/step);base=vis-1-v;for(let c=0;c<64;c++){const real=R+(c-8-v)*step;look[c]=!c||(whole&&(real>top||real<1))?-1:Math.max(0,s.cs.indexOf(colourOf(s,real)))}}
+    const f=y/rp-i,ty=Math.min(t.h-1,Math.floor((base+(step===2?(q1%2?f/2:.5+f/2):f))*(t.h/vis)))*t.w;
+    for(let x=0,e=y*W*4;x<W;x++,e+=4){const k=ty+ux[x],a=t.A[k];if(a<6)continue;let c=look[t.I[k]];const z=t.T[k];let c2=z?look[t.J[k]]:c;if(c<0){if(c2<0)continue;c=c2}if(c2<0)c2=c;const u=z/6,C=K[c],D=K[c2],g=LINE8[t.L[k]]*1.62,b=hi[c];d[e]=tone((C[0]+(D[0]-C[0])*u+b)*g);d[e+1]=tone((C[1]+(D[1]-C[1])*u+b)*g);d[e+2]=tone((C[2]+(D[2]-C[2])*u+b)*g);d[e+3]=a}}
+  const c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').putImageData(o,0,0);return{c,lip,low}}
+/* the needle in three pieces, and twelve loops that repeat along it */
+const rod=()=>fetchGear('needle',async()=>(await pixels('needle')).im),hoops=()=>fetchGear('loops',async()=>{const a=await pixels('loops');return{d:a.d,w:a.w,h:a.h/3,pic:{}}});
+function hoop(col){const Q=hoops();if(!Q)return null;if(!Q.pic[col]){const {d,w,h}=Q,o=new ImageData(w,h),e=o.data,C=dye(col),n=w*h*4,b=.012*(1-(C[0]*.3+C[1]*.59+C[2]*.11));for(let k=0;k<n;k+=4){const g=LINE8[d[k]]*1.62;for(let i=0;i<3;i++)e[k+i]=tone((C[i]+b)*g);e[k+3]=d[k+n]}const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').putImageData(o,0,0);Q.pic[col]=c}
+  if(!Q.shade){const {d,w,h}=Q,o=new ImageData(w,h),n=w*h*8;for(let k=0;k<w*h*4;k+=4)o.data[k+3]=(255-d[k+n])*.9;const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').putImageData(o,0,0);Q.shade=c}return{c:Q.pic[col],shade:Q.shade,w:Q.w,h:Q.h}}
+const RODS=new Map();
+function realNeedle(g,W,y,s,x,cw,col){const N=rod(),Q=hoop(col);if(!N||!Q)return false;const thick=Math.min(22,Math.max(12,cw*1.7)),k=thick/(1.76*36),H=N.naturalHeight,ax=H*(.022-.002)/.044,cap=5*36,tip=9*36,nw=N.naturalWidth,X0=3,X1=W-4;
+  const key=[W,cw.toFixed(2),s.st,col,x.toFixed(1),DPR()].join(),D=DPR(),lay2=c=>{g.save();g.shadowColor='rgba(20,12,14,.26)';g.shadowBlur=10*D;g.shadowOffsetY=5*D;g.drawImage(c[0],0,y-ax*k,W,H*k);g.restore();g.drawImage(c[1],0,y-ax*k,W,H*k)};if(RODS.has(key)){lay2(RODS.get(key));return true}
+  const body=document.createElement('canvas'),over2=document.createElement('canvas');over2.width=Math.ceil(W*D);over2.height=Math.ceil(H*k*D);body.width=Math.ceil(W*D);body.height=Math.ceil(H*k*D);const b=body.getContext('2d');b.scale(D,D);const mid=X1-X0-cap*k-tip*k;b.drawImage(N,cap,0,Math.min(nw-cap-tip,mid/k),H,X0+cap*k-.5,0,mid+1,H*k);b.drawImage(N,0,0,cap,H,X0,0,cap*k,H*k);b.drawImage(N,nw-tip,0,tip,H,X1-tip*k,0,tip*k,H*k);
+  const per=Q.w/12,rows=(p,q)=>{for(let i=0;i<s.st;i+=12){const n=Math.min(12,s.st-i);p.drawImage(q,0,0,n*per,Q.h,x+i*cw,0,n*cw+.4,H*k)}};b.save();b.globalCompositeOperation='source-atop';rows(b,Q.shade);b.restore();const b2=over2.getContext('2d');b2.scale(D,D);rows(b2,Q.c);if(RODS.size>12)RODS.delete(RODS.keys().next().value);RODS.set(key,[body,over2]);lay2([body,over2]);return true}
+/* the ball: thirty positions of one turn */
+const skein=()=>fetchGear('ball',async()=>{const [a,b]=await Promise.all([pixels('ball'),pixels('ball-a')]);return{d:a.d,W:a.w,s:b.w,al:b.d,pic:new Map()}});
+function realBall(g,cx,cy,R,col,a){const Q=skein();if(!Q)return false;const f=Math.round(((a/TAU)%1+1)%1*30)%30,key=col+f;let c=Q.pic.get(key);if(!c){const n=Q.s,o=new ImageData(n,n),e=o.data,C=dye(col),b=.012*(1-(C[0]*.3+C[1]*.59+C[2]*.11)),ox=f%5*n,oy=Math.floor(f/5)*n;for(let y=0;y<n;y++)for(let x=0;x<n;x++){const k=(y*n+x)*4,q=((oy+y)*Q.W+ox+x)*4,l=LINE8[Q.d[q]]*1.62;for(let i=0;i<3;i++)e[k+i]=tone((C[i]+b)*l);e[k+3]=Q.al[k]}c=document.createElement('canvas');c.width=c.height=n;c.getContext('2d').putImageData(o,0,0);if(Q.pic.size>90)Q.pic.delete(Q.pic.keys().next().value);Q.pic.set(key,c)}
+  g.drawImage(c,cx-R*1.09,cy-R*1.09,R*2.18,R*2.18);return true}
 const CL=new Map();
 function cloth(s,top,rows,cw,ch,edge=true,fringe=false){
   const key=JSON.stringify([s.pat,s.cs,s.style,s.stripe,s.st,s.from,s.target,top,rows,edge,fringe])+cw.toFixed(3)+ch.toFixed(3)+DPR();let o=CL.get(key);if(o)return o;
-  const n=Math.max(0,Math.min(rows,top)),pad=8,tail=edge&&top<=rows?(fringe?46:8):0,w=cw*s.st,[cv,g]=sheet(w+2*pad,n*ch+pad*2+tail);
+  const n=Math.max(0,Math.min(rows,top)),pad=8,tail=edge&&top<=rows?(fringe?46:Math.max(8,ch)):0,w=cw*s.st,[cv,g]=sheet(w+2*pad,n*ch+pad*2+tail);
   if(n&&tail){const y=pad+n*ch,c=colourOf(s,1),t=tones(c);
     if(fringe){g.lineCap='round';for(let i=0;i<s.st;i+=Math.max(1,Math.round(5.4/cw)*1||1)){const X=pad+(i+.5)*cw;for(let j=0;j<3;j++){const h=hash(i,j),dx=((h&15)-7.5)*.22,L=30+(h>>4&7);g.strokeStyle=j?t.a:t.b;g.lineWidth=Math.max(1,Math.min(2.4,cw*.3));g.beginPath();g.moveTo(X,y);g.quadraticCurveTo(X+dx*.3+(j-1)*1.2,y+L*.5,X+dx+(j-1)*1.7,y+L);g.stroke()}}}
-    for(let c2=0;c2<s.st;c2++)put(g,'p',c,0,c2,pad+c2*cw,y-ch*.3,cw,Math.max(ch,3))}
-  for(let i=n-1;i>=0;i--)knitRow(g,s,top-i,pad,pad+i*ch,cw,ch);
+    if(!tile(s.pat))for(let c2=0;c2<s.st;c2++)put(g,'p',c,0,c2,pad+c2*cw,y-ch*.3,cw,Math.max(ch,3))}
+  const real=n?realCloth(s,top,n,cw,ch,edge&&top<=rows):null;if(real){g.imageSmoothingQuality='high';g.drawImage(real.c,pad-real.lip*cw,pad,w+2*real.lip*cw,(n+real.low)*ch)}else for(let i=n-1;i>=0;i--)knitRow(g,s,top-i,pad,pad+i*ch,cw,ch);
   /* light falling on soft folds */
   g.globalCompositeOperation='source-atop';const f=g.createLinearGradient(pad,0,pad+w,0);
   for(const [a,b,al] of [[0,'0,0,0',.26],[.05,'0,0,0',.05],[.17,'255,255,255',.1],[.34,'0,0,0',.08],[.52,'255,255,255',.09],[.7,'0,0,0',.07],[.86,'255,255,255',.08],[.95,'0,0,0',.06],[1,'0,0,0',.28]])f.addColorStop(a,`rgba(${b},${al})`);
@@ -429,6 +458,7 @@ function cloth(s,top,rows,cw,ch,edge=true,fringe=false){
 function lay(g,o,x,y,p=1){g.save();g.shadowColor='rgba(20,12,14,.22)';g.shadowBlur=18*DPR();g.shadowOffsetY=7*DPR();g.drawImage(o.cv,x-o.pad,y-o.pad,o.w,o.h);g.restore()}
 function cell(s,W,edge=30,max=20){const cw=Math.min(max,(W-edge*2)/s.st);return[cw,cw*Math.min(1,Math.max(.5,(s.gs||22)/(s.gr||28)))]}
 function needle(g,W,y,s,x,cw,col){
+  if(realNeedle(g,W,y,s,x,cw,col))return;
   const h=11;g.save();g.shadowColor='rgba(20,12,14,.2)';g.shadowBlur=9*DPR();g.shadowOffsetY=4*DPR();
   g.beginPath();g.moveTo(15,y-h/2);g.lineTo(W-46,y-h/2);g.quadraticCurveTo(W-22,y-h/2+.6,W-8,y);g.quadraticCurveTo(W-22,y+h/2-.6,W-46,y+h/2);g.lineTo(15,y+h/2);g.closePath();g.fillStyle='#d6b685';g.fill();g.restore();
   g.save();g.clip();g.fillStyle='#b98f58';g.fillRect(0,y+h*.16,W,h);g.fillStyle='#d6b685';g.globalAlpha=.55;g.fillRect(0,y+h*.1,W,h*.16);g.globalAlpha=1;g.fillStyle='#f0dcb6';g.fillRect(0,y-h*.32,W,h*.15);
@@ -443,6 +473,7 @@ function spun(v,a){const c=Math.cos(a),s=Math.sin(a),c2=Math.cos(a*.31),s2=Math.
 function ball(g,cx,cy,R,col,a=0,n=WIND.length,shadow=true){
   const t=tones(col),lw=R*.125,step=.118;
   if(shadow){const s=g.createRadialGradient(cx,cy+R*.98,R*.1,cx,cy+R*.98,R*1.05);s.addColorStop(0,'rgba(20,12,14,.3)');s.addColorStop(1,'rgba(20,12,14,0)');g.save();g.translate(0,(cy+R*.98)*.8);g.scale(1,.2);g.fillStyle=s;g.fillRect(cx-R*1.3,cy-R*.4,R*2.6,R*2.8);g.restore()}
+  if(realBall(g,cx,cy,R,col,a))return;
   g.save();g.beginPath();g.arc(cx,cy,R,0,TAU);g.fillStyle=t.gap;g.fill();g.lineCap='round';g.lineJoin='round';
   for(let b=0;b<n;b++){const N=spun(WIND[b],a),m=Math.abs(N[2])<.9?[0,0,1]:[1,0,0];let U=[N[1]*m[2]-N[2]*m[1],N[2]*m[0]-N[0]*m[2],N[0]*m[1]-N[1]*m[0]];const l=Math.hypot(...U);U=U.map(q=>q/l);const V=[N[1]*U[2]-N[2]*U[1],N[2]*U[0]-N[0]*U[2],N[0]*U[1]-N[1]*U[0]];
     for(let k=-4;k<=4;k++){const d=k*step,rr=Math.sqrt(1-d*d),P=new Path2D();let on=false;
@@ -472,7 +503,7 @@ const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 function tween(ms,f,end){cancelAnimationFrame(raf);if(calm()){f(1);end&&end();return}const t0=performance.now();(function go(t){const p=Math.min(1,Math.max(0,(t-t0)/ms));f(p);p<1?raf=requestAnimationFrame(go):end&&end()})(t0)}
 const ease=p=>1-(1-p)**3;
 function show(id){cancelAnimationFrame(raf);for(const s of ['cover','studio','knit','fin','shots','teach'])$(s).hidden=s!==id;
-  if(id==='cover')home();if(id==='studio'){dress(D.cs[0],D.bg);tabs();pane();look(true)}if(id==='knit'){dress(S.cs[0],S.bg);paint();stayOn()}if(id==='fin'){dress(S.cs[0],S.bg);finish()}}
+  if(id==='cover')home();if(id==='studio'){dress(D.cs[0],D.bg);tabs();pane();look(true)}if(id==='knit'){dress(S.cs[0],S.bg);if(!readyFor(S.pat)){patience=Date.now()+900;setTimeout(()=>{if(!$('knit').hidden)scene()},920)}paint();stayOn()}if(id==='fin'){dress(S.cs[0],S.bg);finish()}}
 
 /* ===== cover and finish ===== */
 function hang(cv,s,W0,opt={}){const [g,W,H]=fit(cv);if(!W||!H)return;const y=opt.needle===false?-6:44+(opt.top||0);let [cw,ch]=cell(s,W,W0);const rows=Math.ceil((H-y)/ch)+1;
@@ -639,6 +670,7 @@ function learn(){from=['knit','studio'].find(k=>!$(k).hidden)||'cover';lesson();
 function repeat(r){const p=PAT[S.pat];return p.per&&fits(r)?`一组 ${p.per} 行，第 ${(place(r)-1)%p.per+1} 行`:''}
 const lerp=(a,b,p)=>a+(b-a)*p;
 function scene(p=1){
+  if(!gearUp(S.pat))return;
   const cv=$('c2'),[g,W,H]=fit(cv);if(!W)return;const box=cv.getBoundingClientRect(),ty=$('tray').getBoundingClientRect().top-box.top,tb=$('tap').getBoundingClientRect(),e=ease(p);
   const y=$('name').getBoundingClientRect().bottom-box.top+30,[cw,ch]=cell(S,W,27),fw=cw*S.st,x=(W-fw)/2,n=S.done,rows=Math.ceil((ty-y)/ch)+4;
   /* cloth */

@@ -11,7 +11,10 @@ class D: NSObject, WKNavigationDelegate {
     ("3start", "document.getElementById('go').click();''", 1.2),
     ("4knit", "S.done=58;save();paint();''", 0.9),
     ("5fin", "S.target=S.done;save();show('fin');''", 1.8),
-    ("6home", "BOX={at:0,list:[{...S,done:40,target:480,born:1},{...S,pat:'rib2',born:2,name:'给爸爸的'},{...S,pat:'garter',born:3},{...S,pat:'seed',born:4}]};S=BOX.list[0];show('cover');(()=>[...document.querySelectorAll('.foot>*,.foot .two>*')].some(e=>e.getBoundingClientRect().right>innerWidth+1)?'OVERLAP':'')()", 1.6)]
+    ("6home", "BOX={at:0,list:[{...S,done:40,target:480,born:1},{...S,pat:'rib2',born:2,name:'给爸爸的'},{...S,pat:'garter',born:3},{...S,pat:'seed',born:4}]};S=BOX.list[0];show('cover');(()=>[...document.querySelectorAll('.foot>*,.foot .two>*')].some(e=>e.getBoundingClientRect().right>innerWidth+1)?'OVERLAP':'')()", 1.6),
+    ("7end", "S={...S,done:480,target:480,gs:27,gr:30};save();show('fin');learn('收针',true);''", 1.6),
+    ("8card", "S.end=Date.now();S.name='给妈妈的';save();show('fin');gallery(S);''", 3.4),
+    ("9own", "(()=>{const f=document.querySelectorAll('#reel figure'),bad=f.length!==5||document.querySelector('#reel img').naturalHeight!==1920;open('new');tab='pat';tabs();pane();document.querySelector('.own').click();return bad?'OVERLAP the card was not drawn':''})()", 1.0)]
   func start() {
     let c = WKWebViewConfiguration(); c.websiteDataStore = .nonPersistent()
     v = WKWebView(frame: NSRect(x: 0, y: 0, width: W, height: H), configuration: c); v.navigationDelegate = self

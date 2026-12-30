@@ -6,6 +6,8 @@ LOOK = dict(rib2=('#5f1f2d,#e8d9a8', 'thin', 26), cable=('#f0e9db', 'even', 20),
 for f in sorted(glob.glob(src + '/*.npz')):
     n = os.path.basename(f)[:-4]
     if '_' in n: continue
-    scene, pat = n.split('-'); out = f'{dst}/{ROOM[scene]}-{NAME[pat]}.jpg'; room = f'{src}/{scene}-rib2.npz'
+    scene, pat = n.split('-')
+    if scene == 'room' or '.part' in n: continue
+    out = f'{dst}/{ROOM[scene]}-{NAME[pat]}.jpg'; room = f'{src}/room-{scene}.npz'
     if not os.path.exists(room) or (os.path.exists(out) and os.path.getmtime(out) > os.path.getmtime(f)): continue
     c, style, w = LOOK[pat]; subprocess.run([sys.executable, here + '/dye.py', f, room, out, c, style, str(w)], check=True, stdout=subprocess.DEVNULL); print(os.path.basename(out), flush=True)

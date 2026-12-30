@@ -4,8 +4,8 @@
 #   <scene>-<stitch>-r.webp    which row a pixel belongs to; where two rows share a pixel, the second row and the share
 import sys, os, json, glob, numpy as np
 from PIL import Image
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from tone import GAIN, BALANCE
 src = os.path.expanduser(sys.argv[1]); only = sys.argv[2:]; here = os.path.dirname(os.path.abspath(__file__)); dst = here + '/../photos'; os.makedirs(dst, exist_ok=True); TOP = 1.35
-GAIN = dict(fold=1.20, rail=1.12, gift=1.22, neck=1.14); BALANCE = dict(fold=(.965, 1., 1.055), rail=(.985, 1., 1.02), gift=(.975, 1., 1.04), neck=(.985, 1., 1.02))   # printed a little lighter and less yellow
 def srgb(x): x = np.clip(x, 0, 1); return np.where(x <= .0031308, 12.92 * x, 1.055 * np.maximum(x, 1e-9) ** (1 / 2.4) - .055)
 def u8(x): return (srgb(x) * 255 + .5).astype(np.uint8)
 def spread(v, have, steps):

@@ -14,6 +14,6 @@
 
 ## 以后要改图
 
-`render/` 里，`shot.py` 出成品照，`swatches.py` 出正反面对照图，`flat.py` 出织的那一屏用的织片，`steps.py`、`steps_ends.py`、`steps_finish.py` 出教程图。网眼的线怎么走是 `cell.py` 算出来的，结果在 `cell.json`。出完图，`pack.py`、`pack_hands.py`、`pack_steps.py` 把它们压小放进 `photos/`，`show.py`、`export.py` 往 `渲染图/` 里放一份普通图片。显卡一次只跑一个。
+`render/` 里，`shot.py` 出成品照，`swatches.py` 出正反面对照图，`flat.py` 出织的那一屏用的织片，`steps.py`、`steps_ends.py`、`steps_finish.py` 出教程图，`steps_rows.py` 出每种花样织到一半的样子。网眼的线怎么走是 `cell.py` 算出来的，结果在 `cell.json`。出完图，`pack.py`、`pack_hands.py`、`pack_steps.py` 把它们压小放进 `photos/`，`show.py`、`export.py` 往 `渲染图/` 里放一份普通图片。显卡一次只跑一个。
 
 织法写在 `code/page.html` 的 `PAT` 里。改了织法，要保住已经织了一半的围巾：旧规矩放进 `OLD`，围巾上的 `v` 记着它用哪一套。`code/stitches.mjs` 会照着写的织法一行行织一遍，看和图对不对得上。

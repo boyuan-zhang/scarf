@@ -61,7 +61,7 @@ main{position:fixed;inset:0;max-width:560px;margin:0 auto;display:grid;grid-temp
 .card{min-height:100px;border-radius:24px;padding:17px 18px;text-align:left;background:var(--tint);display:grid;align-content:space-between;transition:transform .16s var(--ease),background .5s}
 .card:active{transform:scale(.97)}
 .card b{font-family:var(--song);font-weight:400;font-size:22px;line-height:1.3;letter-spacing:.03em}
-.card small{font-size:14px;line-height:1.5;color:var(--soft)}
+.card small{white-space:pre-line;font-size:14px;line-height:1.5;color:var(--soft)}
 .links{display:flex;justify-content:center;gap:8px;margin:12px 0 -10px}
 .links:not(:has(:not([hidden]))){display:none}
 #shelf{margin:14px -28px -4px;padding:0 28px}
@@ -203,6 +203,9 @@ main{position:fixed;inset:0;max-width:560px;margin:0 auto;display:grid;grid-temp
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
 .pair img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:20px;background:#efece6}
 .pair p{padding-top:8px;font-size:16px;line-height:1.6}
+.chart{display:block;width:calc(100% + 16px);margin:16px -8px 0;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.chart .grid{stroke:var(--tint);stroke-width:1}.chart .now{fill:var(--tint);stroke:none}.chart .x{stroke-width:1.5}.chart text{fill:var(--soft);stroke:none;font-size:10px}
+.les p svg{width:15px;height:15px;vertical-align:-2px;fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .les .do{margin-top:14px;font-size:18px;line-height:1.75;color:var(--ink)}
 .les ol{margin-top:12px;padding-left:1.5em;font-size:17px;line-height:1.75}.les li+li{margin-top:6px}
 .les dt{margin-top:18px;font-size:17px;font-weight:500}.les dd{margin:4px 0 0;font-size:16px;line-height:1.8;color:var(--soft)}
@@ -353,7 +356,7 @@ const PAT={
   rib1:{n:'单罗纹',d:'1 针下针、1 针上针，来回换，每一行都这样。有弹性，两面一样。',fit:s=>near(s,2),ok:s=>s%2==0,how:()=>['下1 上1','重复到头'],k:(r,c)=>+(c%2==0)},
   rib2:{n:'双罗纹',d:'2 针下针、2 针上针，来回换，每一行都这样。厚实，有弹性。',fit:s=>near(s,4),ok:s=>s%4==0,how:()=>['下2 上2','重复到头'],k:(r,c)=>+(c%4<2)},
   cable:{n:'麻花',d:'6 针一股，每 8 行扭一次，要多用一根麻花针。两边各留 3 针下针，边不卷。',per:8,fit:s=>near(s,8,16),ok:s=>s%8==0&&s>=16,how:r=>{const q=(r-1)%8+1;return q==7?['上2 扭6','前3针放前面，先织后3针']:q%2?['上2 下6','末尾上2，两边各3针下针']:['下2 上6','末尾下2，两边各3针下针']},
-    end:4,k:(r,c,s)=>c<3||c>=s.st-3?r%2:+((c-3)%8>1)},
+    end:4,tip:'每一组之间，在针上套个小线圈做记号，就不用从头数。',k:(r,c,s)=>c<3||c>=s.st-3?r%2:+((c-3)%8>1)},
   brioche:{n:'元宝针',d:'又厚又软，最暖和，也最费线。除了第一行，每一行都一样。量的时候，看见一个 V 算两行。',fit:s=>near(s,2),ok:s=>s%2==0,tip:'数的时候，挂着线的两根算一针。',how:r=>r==1?['挂线挑1 下1','打底，重复到头']:['挂线挑1 并1','挑过的针连着线一起织'],k:(r,c)=>c%2},
   check:{n:'棋盘格',d:'4 针下针、4 针上针，每 4 行对调一次，就成了小方块。',per:8,fit:s=>near(s,8),ok:s=>s%8==0,how:r=>[(r-1)%8<4?'下4 上4':'上4 下4','重复到头'],end:4,k:(r,c)=>+((c%8<4)==((r-1)%8<4))},
   twill:{n:'斜罗纹',d:'罗纹一格一格往旁边斜。双数行不用想，看着织就行。',per:8,fit:s=>near(s,4),ok:s=>s%4==0,how:r=>r%2?[['下2 上2','下1 上2 下1','上2 下2','上1 下2 上1'][((r-1)%8)/2],'重复到头']:SEE,k:(r,c)=>+((c+Math.floor((r-1)%8/2))%4<2)},
@@ -543,11 +546,11 @@ function hang(cv,s,W0,opt={}){const [g,W,H]=fit(cv);if(!W||!H)return;const y=opt
   if(opt.needle!==false)needle(g,W,y,s,x,cw,colourOf(s,n));
   if(opt.tag){g.save();if(opt.p<1)g.globalAlpha=Math.max(0,opt.p*3-2);tag(g,x+cw*s.st-14,opt.end?y+12+n*ch-14:H-(opt.low||26),opt.tag[0],opt.tag[1],s.cs[0]);g.restore()}}
 function cover(p=1){const mine=S&&S.st,s=mine?{...S,done:0}:{pat:'cable',cs:FIRST.cs,style:'thin',stripe:26,st:40,gs:27,gr:31};hang($('c0'),s,26,{tag:[mine&&S.name||'手织'],low:62,p})}
-function home(){const mine=!!(S&&S.st),old=was();$('where').textContent=mine?over(S)?S.end?'看成品照':'看看怎么收尾':where(S)+(today(S)?`，今天 ${today(S)} 行`:''):'手上有织了一半的';document.querySelector('[data-mode=on] b').textContent=mine&&over(S)?S.end?'织好的这条':'就差收针了':'继续织';document.querySelector(`[data-mode=${mine?'on':'new'}]`).classList.add('main');document.querySelector(`[data-mode=${mine?'new':'on'}]`).classList.remove('main');
+function home(){const mine=!!(S&&S.st),old=was();$('where').textContent=mine?over(S)?S.end?'看成品照':'看看怎么收尾':where(S)+(today(S)?`\n今天 ${today(S)} 行`:''):'手上有织了一半的';document.querySelector('[data-mode=on] b').textContent=mine&&over(S)?S.end?'织好的这条':'就差收针了':'继续织';document.querySelector(`[data-mode=${mine?'on':'new'}]`).classList.add('main');document.querySelector(`[data-mode=${mine?'new':'on'}]`).classList.remove('main');
   $('drop').hidden=!mine&&!old;$('drop').textContent=old?'找回刚才那条':'不织这条了';$('copy').hidden=!BOX.list.length&&!standalone;$('copy').textContent=BOX.list.length?'备份进度':'从备份恢复';
   const el=$('shelf');el.innerHTML='';el.hidden=!mine;if(mine){for(const s of BOX.list)if(s.born!==S.born){const b=make('button','mini'),[cv,g]=sheet(48,48),o=cloth({st:9,pat:'stock',cs:s.cs,style:'even',stripe:Math.ceil(12/s.cs.length)},12,14,6.4,4.8,false),t=make('span');g.drawImage(o.cv,24-o.w/2,-o.pad-1,o.w,o.h);t.append(make('b','',s.name||PAT[s.pat].n),make('small','',where(s)));b.append(cv,t);b.onclick=()=>{S=s;save();show('cover')};el.append(b)}
     const a=make('button','mini add','再记一条');a.onclick=()=>open('on',true);el.append(a)}
-  mine?dress(S.cs[0],S.bg):dress(FIRST.cs[0],FIRST.bg);const draw=()=>{if(!$('cover').hidden&&!$('p0').classList.contains('on'))tween(1100,cover)};clearTimeout(slow);slow=setTimeout(draw,2500);pose($('p0'),'fold',mine?S:{pat:'cable',cs:FIRST.cs,style:'thin',stripe:26,target:480},draw)}
+  mine?dress(S.cs[0],S.bg):dress(FIRST.cs[0],FIRST.bg);const draw=()=>{if(!$('cover').hidden&&!$('p0').classList.contains('on'))tween(1100,cover)};clearTimeout(slow);slow=setTimeout(draw,2500);pose($('p0'),'fold',mine?S:{pat:'cable',cs:FIRST.cs,style:'thin',stripe:26,target:466},draw)}
 let slow=0;const standalone=navigator.standalone||matchMedia('(display-mode:standalone)').matches;
 /* giving a scarf up keeps a copy for a day, in case she changes her mind */
 function was(){try{const o=JSON.parse(localStorage.getItem('scarf-old'));return o&&Date.now()-o.t<864e5?o.s:null}catch(e){return null}}
@@ -711,8 +714,15 @@ function lesson(ending){const el=$('lesson');el.innerHTML='';el.scrollTop=0;$('t
       next=way=>{t2=setTimeout(()=>{if($('teach').hidden||!film.isConnected)return;if(run&&seen())go(at+1);else next(false)},(way?2300:0)+Math.max(2600,900+say[at].length*165))},hold=()=>{run=false;stop.textContent='自动放'};
     say.forEach((_,i)=>{const b=make('button');b.dataset.i=i+1;b.setAttribute('aria-label',`第 ${i+1} 步`);b.onclick=()=>{hold();go(i)};pace.append(b)});const stop=make('button','run',run?'停一下':'自动放');stop.onclick=()=>{run=!run;stop.textContent=run?'停一下':'自动放';if(run)go(at+1)};pace.append(stop);film.onclick=()=>{hold();go(at+1)};box.append(film,cap,pace);go(0)}
   if(ending)return;
-  el.insertAdjacentHTML('beforeend',`<section class="les"><h2>老出错？</h2><dl>${TROUBLE.map(([q,a])=>`<dt>${q}</dt><dd>${a}</dd>`).join('')}</dl></section>`);
+  el.insertAdjacentHTML('beforeend',chart(who)+`<section class="les"><h2>老出错？</h2><dl>${TROUBLE.map(([q,a])=>`<dt>${q}</dt><dd>${a}</dd>`).join('')}</dl></section>`);
 }
+function chart(who){const p=RULE(who),k=who.pat;if(/own|garter|stock|brioche|mesh/.test(k))return'';const st=k==='cable'?16:p.fit({rib1:8,rib2:8,rib3:12,check:16,twill:12,seed:9,moss2:12}[k]||8),n=p.per||(k==='seed'?4:2),R=n<4?4:n,s={...who,st},now=who===S&&S.done<9999&&place(S.done+1)>0&&fits(S.done+1)?(place(S.done+1)-1)%n+1:0,u=Math.min(24,300/st),h=u*.82,X=20,W=X*2+u*st,H=h*R,T=[];
+  const at=(c,r)=>[X+c*u,H-r*h],sign=(q,x,y)=>`<g transform="translate(${(x+u/2).toFixed(1)} ${(y+h/2).toFixed(1)}) scale(${(u/30).toFixed(2)}) translate(-9 -9)">${MARK[q]}</g>`;
+  for(let r=1;r<=R;r++){const twist=k==='cable'&&(r-1)%8===6;if(now&&(r-1)%n+1===now)T.push(`<rect x="0" y="${at(0,r)[1].toFixed(1)}" width="${W}" height="${h.toFixed(1)}" rx="5" class="now"/>`);
+    for(let c=0;c<st;c++){const [x,y]=at(c,r),f=p.k(r,st-1-c,s),q=f?'k':'p';if(twist&&c>=5&&c<11){if(c===5)T.push(`<g class="x"><path d="M${x+u*3+3} ${y+h-3}C${x+u*2.5} ${y+h*.5} ${x+u} ${y+h*.5} ${x+3} ${y+3}M${x+u*6-3} ${y+h-3}C${x+u*5} ${y+h*.5} ${x+u*3.5} ${y+h*.5} ${x+u*3-3} ${y+3}"/><path d="M${x+3} ${y+h-3}C${x+u} ${y+h*.62} ${x+u*1.6} ${y+h*.6} ${x+u*1.9} ${y+h*.56}M${x+u*4.1} ${y+h*.44}C${x+u*4.6} ${y+h*.4} ${x+u*5.4} ${y+h*.34} ${x+u*6-3} ${y+3}"/></g>`);continue}T.push(sign(q,x,y))}
+    T.push(`<text x="${r%2?W-3:3}" y="${(at(0,r)[1]+h*.68).toFixed(1)}" text-anchor="${r%2?'end':'start'}">${r}</text>`)}
+  const g=[];for(let c=0;c<=st;c++)g.push(`M${(X+c*u).toFixed(1)} 0V${H.toFixed(1)}`);for(let r=0;r<=R;r++)g.push(`M${X} ${(r*h).toFixed(1)}h${(u*st).toFixed(1)}`);
+  return`<section class="les"><h2>图解</h2><p>一格一针，从下往上看，画的是正面的样子。单数行从右往左织；双数行翻到反面，从左往右织，看见 ${mark('k')} 织上针，看见 ${mark('p')} 织下针。${now?'深色的是现在这一行。':''}</p><svg class="chart" viewBox="0 -1 ${W} ${(H+2).toFixed(1)}" role="img" aria-label="${p.n}的图解"><path class="grid" d="${g.join('')}"/>${T.join('')}</svg></section>`}
 function learn(at,ending){from=['knit','studio','fin'].find(k=>!$(k).hidden)||'cover';lesson(ending);show('teach');const h=at&&[...document.querySelectorAll('#lesson h2')].find(x=>x.textContent===at);if(h)$('lesson').scrollTop=h.parentNode.offsetTop-$('lesson').offsetTop}
 function repeat(r){const n=S.pat==='own'?S.own.length:PAT[S.pat].per;return n>1&&fits(r)?`一组 ${n} 行，第 ${(place(r)-1)%n+1} 行`:''}
 const lerp=(a,b,p)=>a+(b-a)*p;

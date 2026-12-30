@@ -356,7 +356,7 @@ def sketch(s, out, W_=760):
         for i in range(len(P) - 1): items.append(((P[i, 2] + P[i + 1, 2]) / 2 + (r.mean() if hasattr(r, 'mean') else r) * .0, q[max(0, i - 1)], q[min(len(P) - 1, i + 2)], q[i], q[i + 1], (r[i] if hasattr(r, '__len__') else r) * k[i] * sc, col))
     for n in s['needles']:
         x = np.linspace(n.end, n.tip, 260); P = np.array([n.at(v) for v in x]); dl = (np.minimum(np.abs(x - n.tip), np.abs(x - n.end)) if getattr(n, 'both', False) else np.abs(x - n.tip)) * math.sqrt(1 + n.sy ** 2 + n.sz ** 2); r = n.r * np.clip(dl / 11, .10, 1) ** .62 if not n.blunt else np.full(len(x), n.r); keep = (x > -60) & (x < 60); add(P[keep], r[keep], '#d8b27e')
-    for P, col in s['yarns']: add(P, RHO, col)
+    for P, col, *rho in s['yarns']: add(P, rho[0] if rho else RHO, col)
     items.sort(key=lambda t: t[0])
     for z, a0, b0, a, b, r, col in items:
         u = b0 - a0; L = np.linalg.norm(u) + 1e-6; v = np.array([-u[1], u[0]]) / L * r; d.polygon([tuple(a + v), tuple(b + v), tuple(b - v), tuple(a - v)], fill=col); d.line([tuple(a + v), tuple(b + v)], fill='#3a332c', width=2 * S); d.line([tuple(a - v), tuple(b - v)], fill='#3a332c', width=2 * S)
@@ -404,12 +404,13 @@ def render(s, out, draft=False, spp=160):
             for i in range(6): dr = norm(dr); p = p + dr * Lf / 6; pts.append(p); dr = dr + b * curl * .34 - o * .10 * up + g.normal(0, .17, (n, 3))
             q.curves(np.stack(pts, 1), np.linspace(1, .45, 7)[None] * g.uniform(.000012, .000021, (n, 1)) * (1.5 if draft else 1), 1, q.down, True)
     wools = {}
-    for i, (P, col) in enumerate(s['yarns']):
+    for i, (P, col, *rho) in enumerate(s['yarns']):
         if len(P) < 4: continue
-        w = wools.setdefault(col, Dyed(col)); p = P * .001; w.yarn(p[None], RHO * .001, 1, frame(P)[None], seed=20 + i)
+        w = wools.setdefault(col, Dyed(col)); p = P * .001; w.yarn(p[None], (rho[0] if rho else RHO) * .001, 1, frame(P)[None], seed=20 + i)
     bam = L_.scan('oak_veneer_01', .30, 1.75, (1., .92, .76), .12, rot=(0, 0, math.radians(90)), bump_=.25, rough=.36)
     for n in s['needles']:
         x = np.concatenate([np.linspace(max(-62, min(62, n.end)), n.tip, 70)[:-1], n.tip + np.linspace(1, 0, 40) * 14 * np.sign(n.end - n.tip)]); x = np.concatenate([x, n.end + np.linspace(0, 1, 40) * 14 * np.sign(n.tip - n.end)]) if getattr(n, 'both', False) else x; x = np.unique(np.round(x, 4)); x = x if n.end < n.tip else x[::-1]; x = x[np.abs(x) < 63]; P = np.array([n.at(v) for v in x]) * .001; dl = (np.minimum(np.abs(x - n.tip), np.abs(x - n.end)) if getattr(n, 'both', False) else np.abs(x - n.tip)) * math.sqrt(1 + n.sy ** 2 + n.sz ** 2); r = n.r * (np.full(len(x), 1.) if n.blunt else np.clip(np.where(dl < 1.0, .24 * np.sqrt(np.clip(dl, 0, 1) * (2 - np.clip(dl, 0, 1))), .24 + .76 * np.clip((dl - 1.0) / 11.5, 0, 1) ** .75), .02, 1)) * .001; L_.tube(P, r, bam, 40)
+    if s.get('more'): s['more'](L_)
     bg = mat('paper', (.735, .715, .685), .9, .1); g = L_.mesh('bg', [(-2, -2, -.034), (2, -2, -.034), (2, 2, -.034), (-2, 2, -.034)], [(0, 1, 2, 3)]); g.data.materials.append(bg)
     c = bpy.data.cameras.new('C'); c.sensor_fit = 'VERTICAL'; c.sensor_height = 30; w = FRAME['w']; c.lens = 30 * 520 / (w * H_ / W_); c.clip_start = .01; o = L_.link(bpy.data.objects.new('C', c)); o.location = (FRAME['cx'] * .001, FRAME['cy'] * .001, .520); sc.camera = o
     L_.area((-.30, .30, .42), (0, -.01, 0), .18, 4.4, (1, .97, .92)); L_.area((.34, .05, .40), (0, -.01, 0), .30, 1.1, (.96, .98, 1)); L_.world((.96, .98, 1), .72)
